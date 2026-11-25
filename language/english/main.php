@@ -19,7 +19,6 @@ define('_MD_TADGAL_IMPORT_UPLOADS_ERROR', 'Upload file "%s" failed!');
 define('_MD_TADGAL_UPLOAD_NOT_IMAGE', 'Only JPG, PNG and GIF image files are allowed!');
 define('_MD_TADGAL_IMPORT_UPLOADS_OK', 'Upload file "%s" successful!');
 define('_MD_TADGAL_ZIP_IMPORT_FORM', 'Upload Zip');
-define('_MD_TADGAL_TO_PATCH_UPLOAD_PAGE', 'After uploading, click here to import photos.');
 
 //index.php
 define('_MD_TADGAL_FILENAME', 'File name');
@@ -35,24 +34,16 @@ define('_MD_TADGAL_PATCH_IMPORT_FORM', 'Batch upload photos');
 define('_MD_TADGAL_UP_IMPORT', 'Import');
 define('_MD_TADGAL_IMPORT_STATUS', 'Type or status');
 define('_MD_TADGAL_IMPORT_EXIST', 'Already exist');
-define('_MD_TADGAL_IMPORT_OVER_SIZE', 'Total upload size (%s) over %s');
 define('_MD_TADGAL_IMPORT_IMPORT_ERROR', 'Import file from "%s" to "%s" failed!');
 
 define('_MD_TADGAL_IMPORT_UPLOAD_TO', 'Please upload photos to:');
 define('_MD_TADGAL_IMPORT_CSN', 'Photo Category:');
-define('_MD_TADGAL_IMPORT_NEW_CSN', 'Creat a sub-category from top category:');
-define('_TADGAL_FILE_COPY_S', 'small thumbnail');
-define('_TADGAL_FILE_COPY_M', 'medium thumbnail');
-define('_TADGAL_FILE_COPY_B', 'original photo');
 define('_TADGAL_DEL_PIC', 'Delete this photo');
-define('_TADGAL_EDIT_PIC', 'Edit photo description');
 define('_TADGAL_GOOD_PIC', 'Add this photo to BEST PHOTOS selection');
 define('_TADGAL_REMOVE_GOOD_PIC', 'Remove this photo from BEST PHOTOS selection');
 define('_MD_TADGAL_AS_COVER', 'Set this photo as the Album cover');
 define('_MD_TADGAL_TAG', 'Add new tag');
 define('_MD_TADGAL_TAG_TXT', '(For multi-tags, please use comma "," to seperate them)');
-define('_MD_TADGAL_SAVE_EDIT', 'Save');
-define('_MD_TADGAL_EXIF', 'EXIF information');
 define('_MD_TADGAL_MAKE', 'Make');
 define('_MD_TADGAL_MODEL', 'Model');
 define('_MD_TADGAL_ORIENTATION', 'Orientation');
@@ -127,9 +118,7 @@ define('_MD_TADGAL_ALBUM_TITLE', 'Album title');
 define('_MD_TADGAL_VIEW_PHOTO', 'more...');
 
 define('_MD_TADGAL_EDIT_CATE_CONTENT', 'Click to edit.');
-define('_MD_TADGAL_NEED_CATE', 'Please select a album.');
 define('_MD_TADGAL_MAP', 'Map');
-define('_MD_TADGAL_3D_FULL_SCREEN', 'Press the bottom right arrow to full-screen playback.');
 
 define('_MD_TADGAL_IS360', 'Is 360 photo?');
 

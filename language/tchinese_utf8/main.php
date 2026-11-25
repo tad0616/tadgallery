@@ -19,7 +19,6 @@ define('_MD_TADGAL_IMPORT_UPLOADS_ERROR', '上傳 %s 檔案失敗！');
 define('_MD_TADGAL_UPLOAD_NOT_IMAGE', '只能上傳 JPG、PNG、GIF 圖片檔！');
 define('_MD_TADGAL_IMPORT_UPLOADS_OK', '上傳 %s 檔案成功！');
 define('_MD_TADGAL_ZIP_IMPORT_FORM', '壓縮上傳');
-define('_MD_TADGAL_TO_PATCH_UPLOAD_PAGE', '上傳結束後，點此進行匯入動作。');
 
 //index.php
 define('_MD_TADGAL_FILENAME', '檔名');
@@ -35,24 +34,16 @@ define('_MD_TADGAL_PATCH_IMPORT_FORM', '批次匯入');
 define('_MD_TADGAL_UP_IMPORT', '匯入');
 define('_MD_TADGAL_IMPORT_STATUS', '格式或狀態');
 define('_MD_TADGAL_IMPORT_EXIST', '已存在');
-define('_MD_TADGAL_IMPORT_OVER_SIZE', '總大小（%s）已超出上限 %s');
 define('_MD_TADGAL_IMPORT_IMPORT_ERROR', '%s 匯入到 %s 失敗！');
 
 define('_MD_TADGAL_IMPORT_UPLOAD_TO', '請先將相片上傳至');
 define('_MD_TADGAL_IMPORT_CSN', '相片分類');
-define('_MD_TADGAL_IMPORT_NEW_CSN', '在左邊分類下再建一個次分類');
-define('_TADGAL_FILE_COPY_S', '小縮圖路徑');
-define('_TADGAL_FILE_COPY_M', '中縮圖路徑');
-define('_TADGAL_FILE_COPY_B', '原圖路徑');
 define('_TADGAL_DEL_PIC', '刪除此圖片');
-define('_TADGAL_EDIT_PIC', '編輯圖片資訊');
 define('_TADGAL_GOOD_PIC', '設為精選');
 define('_TADGAL_REMOVE_GOOD_PIC', '移除精選');
 define('_MD_TADGAL_AS_COVER', '設為分類封面');
 define('_MD_TADGAL_TAG', '新增標籤');
 define('_MD_TADGAL_TAG_TXT', '（若有多個，請用逗點「,」隔開）');
-define('_MD_TADGAL_SAVE_EDIT', '儲存');
-define('_MD_TADGAL_EXIF', 'EXIF 資訊');
 define('_MD_TADGAL_MAKE', '製造廠商');
 define('_MD_TADGAL_MODEL', '相機型號');
 define('_MD_TADGAL_ORIENTATION', '方向');
@@ -127,9 +118,7 @@ define('_MD_TADGAL_ALBUM_TITLE', '相簿標題');
 define('_MD_TADGAL_VIEW_PHOTO', '詳細內容');
 
 define('_MD_TADGAL_EDIT_CATE_CONTENT', '按此編輯相簿說明內容');
-define('_MD_TADGAL_NEED_CATE', '請選擇一個相簿或者新建一個相簿');
 define('_MD_TADGAL_MAP', '地圖');
-define('_MD_TADGAL_3D_FULL_SCREEN', '按右下角箭頭可全螢幕播放');
 
 define('_MD_TADGAL_IS360', '360度相片？');
 define('_MD_TADGAL_MULIT_PHOTO', '一次可選擇多張照片上傳');
