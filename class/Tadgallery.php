@@ -80,13 +80,14 @@ class Tadgallery
         $author = (string) $author;
         $class  = htmlspecialchars((string) $this->display2fancybox, ENT_QUOTES, 'UTF-8');
 
-        // 作者名稱已由 getUnameFromId() 跳脫，不重複編碼；區塊語系未載入時使用英文預設
+        // 作者名稱已由 getUnameFromId() 跳脫，先還原成純文字，整段說明再統一跳脫一次；區塊語系未載入時使用英文預設
+        $author  = html_entity_decode($author, ENT_QUOTES, 'UTF-8');
         $post_by = sprintf(defined('_MB_TADGAL_POST_BY') ? _MB_TADGAL_POST_BY : 'post by %s', $author);
         $caption = ('' !== $title ? "{$title} - " : '') . $post_by;
         $alt     = '' !== $title ? $title : sprintf(defined('_MB_TADGAL_PHOTO_ALT') ? _MB_TADGAL_PHOTO_ALT : 'photo %s', $sn);
 
         return 'class="' . $class . '" data-fancybox-group="' . $class . '"'
-        . ' data-fancybox-title="' . htmlspecialchars($caption, ENT_QUOTES, 'UTF-8', false) . '"'
+        . ' data-fancybox-title="' . htmlspecialchars($caption, ENT_QUOTES, 'UTF-8') . '"'
         . ' data-alt="' . htmlspecialchars($alt, ENT_QUOTES, 'UTF-8') . '"';
     }
 
