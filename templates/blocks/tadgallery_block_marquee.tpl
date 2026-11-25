@@ -32,10 +32,11 @@
     var scroll_div = document.getElementById("scroll_div<{$block.view_csn}>");
     scroll_end.innerHTML=scroll_begin.innerHTML
     // 複製出來的連結不加入燈箱分組，點選時改開啟對應的原始照片，避免同一張照片在燈箱中重複出現
-    $(scroll_end).find('a[data-fancybox-group]').each(function(i){
-      $(this).removeAttr('data-fancybox-group').removeClass('<{$block.fancy_class|default:''}>').on('click', function(e){
+    $(scroll_end).find('a[data-gallery]').each(function(i){
+      $(this).removeAttr('data-gallery').removeClass('<{$block.fancy_class|default:''}>').on('click', function(e){
         e.preventDefault();
-        $(scroll_begin).find('a[data-fancybox-group]').eq(i).trigger('click');
+        var target = $(scroll_begin).find('a[data-gallery]').get(i);
+        if (target) target.click();
       });
     });
       function Marquee(){
@@ -71,5 +72,4 @@
   </div>
   <!--gundong-->
   <script type="text/javascript">ScrollImgLeft<{$block.view_csn}>();</script>
-  <{include file="$xoops_rootpath/modules/tadgallery/templates/blocks/fancybox.tpl"}>
 <{/if}>

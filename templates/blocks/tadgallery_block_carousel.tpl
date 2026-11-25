@@ -84,5 +84,4 @@
   	<a class="tadgallery_carousel_prev" id="foo2_tadgallery_carousel_prev<{$block.view_csn}>" href="#"><span>prev</span></a>
   	<a class="tadgallery_carousel_next" id="foo2_tadgallery_carousel_next<{$block.view_csn}>" href="#"><span>next</span></a>
   </div>
-  <{include file="$xoops_rootpath/modules/tadgallery/templates/blocks/fancybox.tpl"}>
 <{/if}>

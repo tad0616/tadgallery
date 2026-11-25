@@ -11,6 +11,3 @@
   <{/foreach}>
   <div style="clear:both;"></div>
 <{/if}>
-
-
-<{include file="$xoops_rootpath/modules/tadgallery/templates/blocks/fancybox.tpl"}>

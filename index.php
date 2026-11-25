@@ -5,7 +5,7 @@ use XoopsModules\Tadgallery\Tools;
 use XoopsModules\Tadtools\Bootstrap3Editable;
 use XoopsModules\Tadtools\CategoryHelper;
 use XoopsModules\Tadtools\ColorBox;
-use XoopsModules\Tadtools\FancyBox;
+use XoopsModules\Tadtools\GLightbox;
 use XoopsModules\Tadtools\Utility;
 
 /*-----------引入檔案區--------------*/
@@ -134,13 +134,13 @@ function list_photos($csn = '')
 
     $tadgallery->get_albums();
 
-    $cate_fancybox = new FancyBox('.editbtn', 800);
-    $cate_fancybox->set_type('iframe');
-    $cate_fancybox->render(false);
+    $cate_glightbox = new GLightbox('.editbtn', 800);
+    $cate_glightbox->set_type('iframe');
+    $cate_glightbox->render(false);
 
-    // 相簿照片改用 FancyBox，同一相簿（data-fancybox-group）可連續切換；關閉時不重新整理
-    $photo_fancybox = new FancyBox('.Photo');
-    $photo_fancybox->render(false);
+    // 相簿照片改用 GLightbox，同一相簿（data-gallery）可連續切換；關閉時不重新整理
+    $photo_glightbox = new GLightbox('.Photo');
+    $photo_glightbox->render(false);
 
     // 360 度照片仍以 ColorBox 的 iframe 開啟（由模板初始化）
     $colorbox = new ColorBox('.Photo360');

@@ -3,7 +3,7 @@
 namespace XoopsModules\Tadgallery;
 
 use XoopsModules\Tadgallery\Tools;
-use XoopsModules\Tadtools\FancyBox;
+use XoopsModules\Tadtools\GLightbox;
 use XoopsModules\Tadtools\SweetAlert2;
 use XoopsModules\Tadtools\Utility;
 
@@ -72,7 +72,7 @@ class Tadgallery
         $this->display2fancybox = $class;
     }
 
-    //產生區塊照片連結的 FancyBox 屬性（分組、說明文字、朗讀文字），已跳脫可直接輸出
+    //產生區塊照片連結的 GLightbox 屬性（分組、說明文字含詳細內容連結、朗讀文字），已跳脫可直接輸出
     private function get_fancy_attr($sn = 0, $title = '', $author = '')
     {
         $sn     = (int) $sn;
@@ -80,14 +80,21 @@ class Tadgallery
         $author = (string) $author;
         $class  = htmlspecialchars((string) $this->display2fancybox, ENT_QUOTES, 'UTF-8');
 
-        // 作者名稱已由 getUnameFromId() 跳脫，先還原成純文字，整段說明再統一跳脫一次；區塊語系未載入時使用英文預設
-        $author  = html_entity_decode($author, ENT_QUOTES, 'UTF-8');
-        $post_by = sprintf(defined('_MB_TADGAL_POST_BY') ? _MB_TADGAL_POST_BY : 'post by %s', $author);
-        $caption = ('' !== $title ? "{$title} - " : '') . $post_by;
-        $alt     = '' !== $title ? $title : sprintf(defined('_MB_TADGAL_PHOTO_ALT') ? _MB_TADGAL_PHOTO_ALT : 'photo %s', $sn);
+        // 作者名稱已由 getUnameFromId() 跳脫，先還原成純文字，整段說明再統一跳脫；區塊語系未載入時使用英文預設
+        $author     = html_entity_decode($author, ENT_QUOTES, 'UTF-8');
+        $post_by    = sprintf(defined('_MB_TADGAL_POST_BY') ? _MB_TADGAL_POST_BY : 'post by %s', $author);
+        $caption    = ('' !== $title ? "{$title} - " : '') . $post_by;
+        $alt        = '' !== $title ? $title : sprintf(defined('_MB_TADGAL_PHOTO_ALT') ? _MB_TADGAL_PHOTO_ALT : 'photo %s', $sn);
+        $view_photo = defined('_MB_TADGAL_VIEW_PHOTO') ? _MB_TADGAL_VIEW_PHOTO : 'View Photo';
+        $view_url   = XOOPS_URL . '/modules/tadgallery/view.php?sn=' . $sn . '#photo' . $sn;
 
-        return 'class="' . $class . '" data-fancybox-group="' . $class . '"'
-        . ' data-fancybox-title="' . htmlspecialchars($caption, ENT_QUOTES, 'UTF-8') . '"'
+        // GLightbox 以 innerHTML 顯示 data-title，使用者文字先跳脫再包入屬性
+        $title_html = htmlspecialchars($caption, ENT_QUOTES, 'UTF-8')
+            . " <a href='{$view_url}' target='_blank' style='color:inherit;text-decoration:underline;'>"
+            . htmlspecialchars($view_photo, ENT_QUOTES, 'UTF-8') . '</a>';
+
+        return 'class="' . $class . '" data-gallery="' . $class . '"'
+        . ' data-title="' . htmlspecialchars($title_html, ENT_QUOTES, 'UTF-8') . '"'
         . ' data-alt="' . htmlspecialchars($alt, ENT_QUOTES, 'UTF-8') . '"';
     }
 
@@ -387,9 +394,9 @@ class Tadgallery
         $pp = $types = [];
 
         if ($this->display2fancybox) {
-            // 區塊燈箱改用 FancyBox，同一區塊的照片可連續切換；關閉時不重新整理
-            $fancybox = new FancyBox('.' . $this->display2fancybox);
-            $fancybox->render(false);
+            // 區塊燈箱改用 GLightbox，同一區塊的照片可連續切換；關閉時不重新整理
+            $glightbox = new GLightbox('.' . $this->display2fancybox);
+            $glightbox->render(false);
 
         }
 

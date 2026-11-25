@@ -2,7 +2,7 @@
 use Xmf\Request;
 use XoopsModules\Tadgallery\Tools;
 use XoopsModules\Tadtools\CategoryHelper;
-use XoopsModules\Tadtools\FancyBox;
+use XoopsModules\Tadtools\GLightbox;
 use XoopsModules\Tadtools\SweetAlert2;
 use XoopsModules\Tadtools\Utility;
 /*-----------引入檔案區--------------*/
@@ -130,9 +130,9 @@ function view_pic($sn = 0)
     $path = Utility::tad_breadcrumb($csn, $arr, 'index.php', 'csn', 'title');
     $xoopsTpl->assign('path', $path);
 
-    $fancybox = new FancyBox('.fancybox', 360);
-    $fancybox->set_type('iframe');
-    $fancybox->render(false);
+    $glightbox = new GLightbox('.fancybox', 800);
+    $glightbox->set_type('iframe');
+    $glightbox->render(false);
 
     $title     = (empty($title)) ? $filename : $title;
     $div_width = $xoopsModuleConfig['thumbnail_m_width'] + 30;

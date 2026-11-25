@@ -65,9 +65,9 @@
 
       <{if $pic_toolbar|default:false}>
         <{if $latitude|default:false}>
-          <a href="gmap.php?latitude=<{$latitude|default:''}>&longitude=<{$longitude|default:''}>" class="fancybox fancybox.ajax btn btn-sm btn-success"><i class="fa fa-location-dot"></i> <{$smarty.const._MD_TADGAL_MAP}></a>
+          <a href="gmap.php?latitude=<{$latitude|default:''}>&longitude=<{$longitude|default:''}>" class="fancybox btn btn-sm btn-success" data-height="460px"><i class="fa fa-location-dot"></i> <{$smarty.const._MD_TADGAL_MAP}></a>
         <{/if}>
-        <a href="exif.php?sn=<{$sn|default:''}>" class="fancybox fancybox.ajax btn btn-sm btn-info"><i class="fa fa-info-circle"></i> EXIF</a>
+        <a href="exif.php?sn=<{$sn|default:''}>" class="fancybox btn btn-sm btn-info"><i class="fa fa-info-circle"></i> EXIF</a>
 
         <{if $show_del|default:false}>
 
@@ -83,7 +83,7 @@
             <{/if}>
           </form>
           <a href="javascript:delete_tad_gallery_func(<{$sn|default:''}>)" title="<{$smarty.const._TADGAL_DEL_PIC}>" class="btn btn-sm btn-danger"><i class="fa fa-trash"></i> <{$smarty.const._TAD_DEL}></a>
-          <a href="ajax.php?op=edit_photo&sn=<{$sn|default:''}>" title="<{$smarty.const._TAD_EDIT}>" class="fancybox fancybox fancybox.ajax btn btn-sm btn-warning "><i class="fa fa-pencil"></i> <{$smarty.const._TAD_EDIT}></a>
+          <a href="ajax.php?op=edit_photo&sn=<{$sn|default:''}>" title="<{$smarty.const._TAD_EDIT}>" class="fancybox btn btn-sm btn-warning" data-type="ajax"><i class="fa fa-pencil"></i> <{$smarty.const._TAD_EDIT}></a>
         <{/if}>
       <{/if}>
 
