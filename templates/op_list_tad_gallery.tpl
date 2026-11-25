@@ -15,7 +15,7 @@
         <{foreach from=$photo item=pic}>
             <li id="recordsArray_<{$pic.sn}>" class="thumb_func">
                 <a href="javascript:check_one('p<{$pic.sn}>',true)" class="thumb">
-                    <img data-src="<{$pic.photo_s}>" src="<{$pic.photo_s}>" <{if $pic.title|default:false}>alt="<{$pic.title}><{else}>sort:<{$pic.photo_sort}><{/if}>" title="sort:<{$pic.photo_sort}>">
+                    <img data-src="<{$pic.photo_s}>" src="<{$pic.photo_s}>" <{if $pic.title|default:false}>alt="<{$pic.title|escape}><{else}>sort:<{$pic.photo_sort}><{/if}>" title="sort:<{$pic.photo_sort}>">
                 </a>
                 <div style="font-size: 0.675rem; width:130px; word-break: break-all;">
                     <div class="form-check form-check-inline">
@@ -23,7 +23,7 @@
                         <label class="form-check-label" for="p<{$pic.sn}>" style="line-height: 1;">
                         <{if $pic.good=='1'}><i class="fa fa-star text-warning" aria-hidden="true"></i>
                         <{/if}>
-                        <{$pic.filename}>
+                        <{$pic.filename|escape}>
                         </label>
                     </div>
                 </div>

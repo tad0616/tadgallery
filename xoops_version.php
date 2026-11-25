@@ -3,7 +3,7 @@ $modversion = [];
 global $xoopsConfig;
 
 $modversion['name'] = _MI_TADGAL_NAME;
-$modversion['version'] = (isset($_SESSION['xoops_version']) && $_SESSION['xoops_version'] >= 20511) ? '5.0.0-Stable' : '5.0';
+$modversion['version'] = (isset($_SESSION['xoops_version']) && $_SESSION['xoops_version'] >= 20511) ? '5.1.0-Stable' : '5.1';
 // $modversion['version'] = 4.6;
 $modversion['description'] = _MI_TADGAL_DESC;
 $modversion['author'] = _MI_TADGAL_AUTHOR;
@@ -14,7 +14,7 @@ $modversion['license_url'] = 'www.gnu.org/licenses/gpl-2.0.html/';
 $modversion['image'] = "images/logo_{$xoopsConfig['language']}.png";
 $modversion['dirname'] = basename(__DIR__);
 
-$modversion['release_date'] = '2024-12-12';
+$modversion['release_date'] = '2026/11/25';
 $modversion['module_website_url'] = 'https://tad0616.net/';
 $modversion['module_website_name'] = _MI_TAD_WEB;
 $modversion['module_status'] = 'release';

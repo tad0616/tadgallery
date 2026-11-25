@@ -3,8 +3,8 @@
 namespace XoopsModules\Tadgallery;
 
 use XoopsModules\Tadgallery\Tools;
-use XoopsModules\Tadtools\ColorBox;
-use XoopsModules\Tadtools\SweetAlert;
+use XoopsModules\Tadtools\FancyBox;
+use XoopsModules\Tadtools\SweetAlert2;
 use XoopsModules\Tadtools\Utility;
 
 //TadGallery物件
@@ -70,6 +70,24 @@ class Tadgallery
     public function set_display2fancybox($class = '')
     {
         $this->display2fancybox = $class;
+    }
+
+    //產生區塊照片連結的 FancyBox 屬性（分組、說明文字、朗讀文字），已跳脫可直接輸出
+    private function get_fancy_attr($sn = 0, $title = '', $author = '')
+    {
+        $sn     = (int) $sn;
+        $title  = (string) $title;
+        $author = (string) $author;
+        $class  = htmlspecialchars((string) $this->display2fancybox, ENT_QUOTES, 'UTF-8');
+
+        // 作者名稱已由 getUnameFromId() 跳脫，不重複編碼；區塊語系未載入時使用英文預設
+        $post_by = sprintf(defined('_MB_TADGAL_POST_BY') ? _MB_TADGAL_POST_BY : 'post by %s', $author);
+        $caption = ('' !== $title ? "{$title} - " : '') . $post_by;
+        $alt     = '' !== $title ? $title : sprintf(defined('_MB_TADGAL_PHOTO_ALT') ? _MB_TADGAL_PHOTO_ALT : 'photo %s', $sn);
+
+        return 'class="' . $class . '" data-fancybox-group="' . $class . '"'
+        . ' data-fancybox-title="' . htmlspecialchars($caption, ENT_QUOTES, 'UTF-8', false) . '"'
+        . ' data-alt="' . htmlspecialchars($alt, ENT_QUOTES, 'UTF-8') . '"';
     }
 
     //設定欲觀看分類
@@ -277,13 +295,17 @@ class Tadgallery
             $albums[$i]['file_counter'] = $file_counter;
             $the_passwd = isset($_SESSION['tadgallery'][$fcsn]) ? $_SESSION['tadgallery'][$fcsn] : '';
             $albums[$i]['album_lock'] = (empty($passwd) or $passwd == $the_passwd) ? false : true;
-            $albums[$i]['album_del'] = (empty($dir_counter) and empty($file_counter) and ($uid == $nowuid or $tad_gallery_adm)) ? true : false;
-            $albums[$i]['album_edit'] = ($uid == $nowuid or $tad_gallery_adm) ? true : false;
+            // 擁有者、該相簿上傳群組、管理員可管理
+            $can_manage = ($tad_gallery_adm or ($nowuid and ($uid == $nowuid or in_array($fcsn, $this->can_upload_cate, true)))) ? true : false;
+            $albums[$i]['album_del'] = (empty($dir_counter) and empty($file_counter) and $can_manage) ? true : false;
+            $albums[$i]['album_edit'] = $can_manage;
             $i++;
         }
 
-        $SweetAlert = new SweetAlert();
-        $SweetAlert->render('delete_tad_gallery_cate_func', XOOPS_URL . '/modules/tadgallery/ajax.php?op=delete_tad_gallery_cate&csn=', 'csn');
+        // 刪除相簿改用 POST 送出，Token 放在 POST body
+        $SweetAlert2 = new SweetAlert2();
+        $SweetAlert2->setVar('method', 'post');
+        $SweetAlert2->render('delete_tad_gallery_cate_func', XOOPS_URL . '/modules/tadgallery/ajax.php', ['op' => 'delete_tad_gallery_cate', 'XOOPS_TOKEN_REQUEST' => $GLOBALS['xoopsSecurity']->createToken(), 'csn']);
 
         if ('return' === $mode) {
             return $albums;
@@ -364,8 +386,9 @@ class Tadgallery
         $pp = $types = [];
 
         if ($this->display2fancybox) {
-            $colorbox = new ColorBox('.' . $this->display2fancybox);
-            $colorbox->render(false);
+            // 區塊燈箱改用 FancyBox，同一區塊的照片可連續切換；關閉時不重新整理
+            $fancybox = new FancyBox('.' . $this->display2fancybox);
+            $fancybox->render(false);
 
         }
 
@@ -401,16 +424,18 @@ class Tadgallery
 
                 $photo[$i]['author'] = $uid_name;
                 $photo[$i]['post_date'] = $post_date;
-                $photo[$i]['photo_del'] = ($uid == $nowuid or $tad_gallery_adm) ? true : false;
-                $photo[$i]['photo_edit'] = ($uid == $nowuid or $tad_gallery_adm) ? true : false;
-                $photo[$i]['fancy_class'] = $this->display2fancybox ? 'class="' . $this->display2fancybox . '" rel="group"' : '';
+                // 擁有者、該相簿上傳群組、管理員可管理
+                $can_manage = ($tad_gallery_adm or ($nowuid and ($uid == $nowuid or in_array((int) $csn, $this->can_upload_cate, true)))) ? true : false;
+                $photo[$i]['photo_del'] = $can_manage;
+                $photo[$i]['photo_edit'] = $can_manage;
+                $photo[$i]['fancy_class'] = $this->display2fancybox ? $this->get_fancy_attr($sn, $title, $uid_name) : '';
 
                 // Perform the regex match on the $exif string
                 preg_match("/\[DateTime\]=(.*)\|\|\[IFD0\]/", $exif, $matches);
 
                 // Check if the match was successful and index 1 is set in $matches
                 // I hope he's compatible with PHP 5.6+!
-                $photo[$i]['DateTime'] = $matches[1] ? $matches[1] : $post_date;
+                $photo[$i]['DateTime'] = !empty($matches[1]) ? $matches[1] : $post_date;
 
                 // Handle the $type key in the $types array
                 if (isset($types[$type])) {

@@ -6,7 +6,8 @@ use XoopsModules\Tadtools\Utility;
 
 require_once __DIR__ . '/header.php';
 
-if (empty($upload_powers) or ! $xoopsUser) {
+// 需登入；個別照片／相簿的管理權限在下方逐筆檢查（擁有者即使沒有上傳群組也能管理自己的資料）
+if (! $xoopsUser) {
     exit;
 }
 
@@ -17,6 +18,31 @@ $item_photo   = Request::getArray('item_photo');
 $item_album   = Request::getArray('item_album');
 $HTTP_REFERER = Request::getString('HTTP_REFERER', '', 'SERVER');
 
+// 返回頁只允許站內網址
+$back_url = (0 === strpos($HTTP_REFERER, XOOPS_URL . '/')) ? $HTTP_REFERER : XOOPS_URL . '/modules/tadgallery/index.php';
+
+// 會改變資料的操作：只接受 POST 並驗證 Token
+// （刪除與排序由列表頁以 AJAX 送出，同一頁可能連續操作，因此不清除 Token）
+$write_ops = ['update_tad_gallery', 'delete_tad_gallery', 'update_tad_gallery_cate', 'delete_tad_gallery_cate', 'order'];
+if (in_array($op, $write_ops, true)) {
+    $clear_token = in_array($op, ['update_tad_gallery', 'update_tad_gallery_cate'], true);
+    if ('POST' !== Request::getMethod() || ! $GLOBALS['xoopsSecurity']->check($clear_token)) {
+        header('HTTP/1.1 403 Forbidden');
+        exit(_NOPERM);
+    }
+}
+
+// 單筆資料權限：擁有者、該相簿上傳群組、管理員
+if (in_array($op, ['edit_photo', 'update_tad_gallery', 'delete_tad_gallery'], true) && ! can_manage_tad_gallery($sn)) {
+    header('HTTP/1.1 403 Forbidden');
+    exit(_NOPERM);
+}
+if (in_array($op, ['edit_album', 'update_tad_gallery_cate', 'delete_tad_gallery_cate'], true) && ! can_manage_tad_gallery_cate($csn)) {
+    header('HTTP/1.1 403 Forbidden');
+    exit(_NOPERM);
+}
+
+$main = '';
 switch ($op) {
     case 'edit_photo':
         $main = edit_photo($sn);
@@ -26,19 +52,19 @@ switch ($op) {
         break;
     case 'update_tad_gallery':
         update_tad_gallery($sn);
-        header("location:{$HTTP_REFERER}");
+        header("location:{$back_url}");
         exit;
     case 'delete_tad_gallery':
         $csn = delete_tad_gallery($sn);
-        header("location:{$HTTP_REFERER}");
+        header("location:{$back_url}");
         exit;
     case 'update_tad_gallery_cate':
         update_tad_gallery_cate($csn);
-        header("location:{$HTTP_REFERER}");
+        header("location:{$back_url}");
         exit;
     case 'delete_tad_gallery_cate':
         delete_tad_gallery_cate($csn);
-        header("location:{$HTTP_REFERER}");
+        header("location:{$back_url}");
         exit;
 
     case 'order':
@@ -55,6 +81,10 @@ function edit_photo($sn)
 {
     $photo      = Tools::get_tad_gallery($sn);
     $tag_select = tag_select($photo['tag']);
+    $token      = $GLOBALS['xoopsSecurity']->getTokenHTML();
+    // 輸出到 HTML 屬性與內容前先跳脫
+    $esc_title       = htmlspecialchars((string) $photo['title'], ENT_QUOTES, 'UTF-8');
+    $esc_description = htmlspecialchars((string) $photo['description'], ENT_QUOTES, 'UTF-8');
 
     $tad_gallery_cate_option = get_tad_gallery_cate_option(0, $photo['csn']);
 
@@ -71,7 +101,7 @@ function edit_photo($sn)
       <div class='form-group row mb-3'>
         <label class='col-sm-2 control-label col-form-label text-sm-right'>" . _MD_TADGAL_TITLE . "</label>
         <div class='col-sm-10'>
-          <input class='form-control' type='text' name='title' value='{$photo['title']}' id='newTitle' placeholder='" . _MD_TADGAL_TITLE . "'>
+          <input class='form-control' type='text' name='title' value='{$esc_title}' id='newTitle' placeholder='" . _MD_TADGAL_TITLE . "'>
         </div>
       </div>
       <div class='form-group row mb-3'>
@@ -88,7 +118,7 @@ function edit_photo($sn)
       <div class='form-group row mb-3'>
         <label class='col-sm-2 control-label col-form-label text-sm-right'>" . _MD_TADGAL_DESCRIPTION . "</label>
         <div class='col-sm-10'>
-          <textarea class='form-control' name='description' id='newDescription'>{$photo['description']}</textarea>
+          <textarea class='form-control' name='description' id='newDescription'>{$esc_description}</textarea>
         </div>
       </div>
 
@@ -104,12 +134,13 @@ function edit_photo($sn)
         <label class='col-sm-2 control-label col-form-label text-sm-right'></label>
         <div class='col-sm-10'>
           <label class='checkbox-inline'>
-            <input type='checkbox' name='cover' value='small/{$photo['dir']}/{$photo['sn']}_s_{$photo['filename']}'>
+            <input type='checkbox' name='cover' value='1'>
             " . _MD_TADGAL_AS_COVER . "
           </label>
 
           <input type='hidden' name='sn' value='{$photo['sn']}'>
           <input type='hidden' name='op' value='update_tad_gallery'>
+          {$token}
           <button type='submit' class='btn btn-primary' id='sbtn'>" . _TAD_SAVE . "</button>
         </div>
       </div>
@@ -126,6 +157,9 @@ function edit_album($csn)
     require_once XOOPS_ROOT_PATH . '/class/xoopsformloader.php';
 
     $album                   = Tools::get_tad_gallery_cate($csn);
+    $token                   = $GLOBALS['xoopsSecurity']->getTokenHTML();
+    $esc_title               = htmlspecialchars((string) $album['title'], ENT_QUOTES, 'UTF-8');
+    $esc_passwd              = htmlspecialchars((string) $album['passwd'], ENT_QUOTES, 'UTF-8');
     $tad_gallery_cate_option = get_tad_gallery_cate_option($csn, $album['of_csn']);
 
     //可見群組
@@ -150,7 +184,7 @@ function edit_album($csn)
       <div class='form-group row mb-3'>
         <label class='col-sm-2 control-label col-form-label text-sm-right'>" . _MD_TADGAL_ALBUM_TITLE . "</label>
         <div class='col-sm-10'>
-          <input class='form-control' type='text' name='title' value='{$album['title']}' id='newTitle' placeholder='" . _MD_TADGAL_TITLE . "'>
+          <input class='form-control' type='text' name='title' value='{$esc_title}' id='newTitle' placeholder='" . _MD_TADGAL_TITLE . "'>
         </div>
       </div>
 
@@ -189,13 +223,14 @@ function edit_album($csn)
       <div class='form-group row mb-3'>
         <label class='col-sm-2 control-label col-form-label text-sm-right'>" . _MD_TADGAL_PASSWD . "</label>
         <div class='col-sm-4'>
-          <input type='text' name='passwd' class='form-control' value='{$album['passwd']}' placeholder='" . _MD_TADGAL_PASSWD_DESC . "'>
+          <input type='text' name='passwd' class='form-control' value='{$esc_passwd}' placeholder='" . _MD_TADGAL_PASSWD_DESC . "'>
         </div>
 
         <label class='col-sm-2 control-label col-form-label text-sm-right'></label>
         <div class='col-sm-4'>
           <input type='hidden' name='csn' value='{$album['csn']}'>
           <input type='hidden' name='op' value='update_tad_gallery_cate'>
+          {$token}
           <button type='submit' class='btn btn-primary' id='sbtn'>" . _TAD_SAVE . "</button>
         </div>
       </div>
@@ -209,6 +244,10 @@ function save_order($item_photo = [], $item_album = [])
     global $xoopsDB;
     $sort = 1;
     foreach ($item_photo as $sn) {
+        // 只更新有管理權限的照片
+        if (! can_manage_tad_gallery($sn)) {
+            continue;
+        }
         $sql = 'UPDATE `' . $xoopsDB->prefix('tad_gallery') . '` SET `photo_sort`=? WHERE `sn`=?';
         Utility::query($sql, 'ii', [$sort, $sn]) or die(_TADGAL_SORT_COMPLETED . ' (' . date('Y-m-d H:i:s') . ')');
         $sort++;
@@ -216,6 +255,9 @@ function save_order($item_photo = [], $item_album = [])
 
     $sort = 1;
     foreach ($item_album as $csn) {
+        if (! can_manage_tad_gallery_cate($csn)) {
+            continue;
+        }
         $sql = 'UPDATE `' . $xoopsDB->prefix('tad_gallery_cate') . '` SET `sort`=? WHERE `csn`=?';
         Utility::query($sql, 'ii', [$sort, $csn]) or die(_TADGAL_SORT_COMPLETED . ' (' . date('Y-m-d H:i:s') . ')');
         $sort++;

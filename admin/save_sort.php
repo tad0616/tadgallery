@@ -6,6 +6,12 @@ require dirname(dirname(dirname(__DIR__))) . '/include/cp_header.php';
 // 關閉除錯訊息
 header('HTTP/1.1 200 OK');
 $xoopsLogger->activated = false;
+
+// 只接受 POST 並驗證 Token（同一頁可能連續操作，不清除 Token）
+if ('POST' !== \Xmf\Request::getMethod() || !$GLOBALS['xoopsSecurity']->check(false)) {
+    header('HTTP/1.1 403 Forbidden');
+    exit(_NOPERM);
+}
 $updateRecordsArray = Request::getVar('recordsArray', [], null, 'array', 4);
 
 $sort = 1;

@@ -3,7 +3,7 @@
     <{foreach item=album from=$block.albums}>
       <li>
         <a href="<{$xoops_url}>/modules/tadgallery/index.php?csn=<{$album.csn}>">
-          <{$album.title}>
+          <{$album.title|escape}>
         </a>
         <{if $album.dir_counter|default:false}>
           <i class='fa fa-folder-open'></i> <{$album.dir_counter}>
@@ -38,14 +38,14 @@
                     <button class="btn btn-primary" type="submit">Go</button>
                   </div>
                 </form>
-                <div style="font-size:1em;font-weight:bold;color:#FFFFCC;position:absolute;bottom:2px;left:10px;z-index:2;text-shadow: 1px 1px 0 #000, -1px -1px 0 #000, 1px -1px 0 #000, -1px 1px 0 #000, 0px -1px 0 #000, 0px 1px 0 #000, -1px 0px 0 #000, 1px 0px 0 #000;"><{$album.title}></div>
+                <div style="font-size:1em;font-weight:bold;color:#FFFFCC;position:absolute;bottom:2px;left:10px;z-index:2;text-shadow: 1px 1px 0 #000, -1px -1px 0 #000, 1px -1px 0 #000, -1px 1px 0 #000, 0px -1px 0 #000, 0px 1px 0 #000, -1px 0px 0 #000, 1px 0px 0 #000;"><{$album.title|escape}></div>
             </div>
           </div>
         <{else}>
           <div class="thumbnail">
             <div class="AlbumCate">
               <a href="<{$xoops_url}>/modules/tadgallery/index.php?csn=<{$album.csn}>" style="display:block; width:100%;height:100%; background: url('<{$album.cover_pic}>') center center / cover no-repeat #252a44;">
-                <div style="font-size: 1em; font-weight:normal; color:#FFFFFF; position:absolute; bottom:2px; left:10px; text-shadow: 1px 1px 0 #000, -1px -1px 0 #000, 1px -1px 0 #000, -1px 1px 0 #000, 0px -1px 0 #000, 0px 1px 0 #000, -1px 0px 0 #000, 1px 0px 0 #000;"><{$album.title}>(<{$album.file_counter}>)</div>
+                <div style="font-size: 1em; font-weight:normal; color:#FFFFFF; position:absolute; bottom:2px; left:10px; text-shadow: 1px 1px 0 #000, -1px -1px 0 #000, 1px -1px 0 #000, -1px 1px 0 #000, 0px -1px 0 #000, 0px 1px 0 #000, -1px 0px 0 #000, 1px 0px 0 #000;"><{$album.title|escape}>(<{$album.file_counter}>)</div>
               </a>
             </div>
           </div>
@@ -55,7 +55,7 @@
 
         <h3 style="display:inline">
           <a href="<{$xoops_url}>/modules/tadgallery/index.php?csn=<{$album.csn}>">
-            <{$album.title}>
+            <{$album.title|escape}>
           </a>
         </h3>
 
@@ -70,7 +70,7 @@
 
 
         <div style="<{$block.content_css}>">
-          <{$album.content}>
+          <{$album.content|escape}>
         </div>
       </div>
     </div>
@@ -106,7 +106,7 @@
                       <button class="btn btn-secondary" type="submit">Go</button>
                     </div>
                   </form>
-                  <div style="font-size:1em;font-weight:bold;color:#FFFFCC;position:absolute;bottom:2px;left:10px;z-index:2;text-shadow: 1px 1px 0 #000, -1px -1px 0 #000, 1px -1px 0 #000, -1px 1px 0 #000, 0px -1px 0 #000, 0px 1px 0 #000, -1px 0px 0 #000, 1px 0px 0 #000;"><{$album.title}></div>
+                  <div style="font-size:1em;font-weight:bold;color:#FFFFCC;position:absolute;bottom:2px;left:10px;z-index:2;text-shadow: 1px 1px 0 #000, -1px -1px 0 #000, 1px -1px 0 #000, -1px 1px 0 #000, 0px -1px 0 #000, 0px 1px 0 #000, -1px 0px 0 #000, 1px 0px 0 #000;"><{$album.title|escape}></div>
               </div>
             </div>
           </div>
@@ -115,7 +115,7 @@
             <div class="card">
               <div class="AlbumCate">
                 <a href="<{$xoops_url}>/modules/tadgallery/index.php?csn=<{$album.csn}>" style="display:block; width:100%;height:100%; background: url('<{$album.cover_pic}>') center center / cover no-repeat #252a44;">
-                  <div style="font-size: 1em; font-weight:normal; color:#FFFFFF; position:absolute; bottom:2px; left:10px; text-shadow: 1px 1px 0 #000, -1px -1px 0 #000, 1px -1px 0 #000, -1px 1px 0 #000, 0px -1px 0 #000, 0px 1px 0 #000, -1px 0px 0 #000, 1px 0px 0 #000;"><{$album.title}>(<{$album.file_counter}>)</div>
+                  <div style="font-size: 1em; font-weight:normal; color:#FFFFFF; position:absolute; bottom:2px; left:10px; text-shadow: 1px 1px 0 #000, -1px -1px 0 #000, 1px -1px 0 #000, -1px 1px 0 #000, 0px -1px 0 #000, 0px 1px 0 #000, -1px 0px 0 #000, 1px 0px 0 #000;"><{$album.title|escape}>(<{$album.file_counter}>)</div>
                 </a>
               </div>
             </div>

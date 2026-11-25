@@ -16,6 +16,7 @@ define('_MD_TADGAL_TITLE', '相片標題');
 define('_MD_TADGAL_DESCRIPTION', '相片說明');
 define('_MD_TADGAL_SAVE', '上傳');
 define('_MD_TADGAL_IMPORT_UPLOADS_ERROR', '上傳 %s 檔案失敗！');
+define('_MD_TADGAL_UPLOAD_NOT_IMAGE', '只能上傳 JPG、PNG、GIF 圖片檔！');
 define('_MD_TADGAL_IMPORT_UPLOADS_OK', '上傳 %s 檔案成功！');
 define('_MD_TADGAL_ZIP_IMPORT_FORM', '壓縮上傳');
 define('_MD_TADGAL_TO_PATCH_UPLOAD_PAGE', '上傳結束後，點此進行匯入動作。');

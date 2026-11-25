@@ -2,10 +2,10 @@
 use Xmf\Request;
 use XoopsModules\Tadgallery\Tadgallery;
 use XoopsModules\Tadgallery\Tools;
+use XoopsModules\Tadtools\Bootstrap3Editable;
 use XoopsModules\Tadtools\CategoryHelper;
 use XoopsModules\Tadtools\ColorBox;
 use XoopsModules\Tadtools\FancyBox;
-use XoopsModules\Tadtools\Jeditable;
 use XoopsModules\Tadtools\Utility;
 
 /*-----------引入檔案區--------------*/
@@ -110,12 +110,13 @@ function list_photos($csn = '')
         $cate = Tools::get_tad_gallery_cate($csn);
         $xoopsTpl->assign('cate', $cate);
 
-        $upload_powers = Tools::chk_cate_power('upload');
-        if ($upload_powers) {
-            $file      = 'save.php';
-            $jeditable = new Jeditable();
-            $jeditable->setTextAreaCol('#content', $file, '90%', '100px', "{'csn':$csn,'op' : 'save'}", _MD_TADGAL_EDIT_CATE_CONTENT);
-            $jeditable->render();
+        // 只有能管理此相簿的人（擁有者、上傳群組、管理員）才開放行內編輯說明
+        if (can_manage_tad_gallery_cate($csn)) {
+            // 改用 x-editable（相容 jQuery 4），csn 與 Token 由模板的 data-params 帶入
+            $editable = new Bootstrap3Editable();
+            $xoopsTpl->assign('cate_editable', true);
+            $xoopsTpl->assign('cate_editable_token', $GLOBALS['xoopsSecurity']->createToken());
+            $xoopsTpl->assign('cate_editable_code', $editable->render('#content', 'save.php'));
         }
     } else {
 
@@ -128,6 +129,8 @@ function list_photos($csn = '')
     }
     $xoopsTpl->assign('random_photo', $xoopsModuleConfig['random_photo']);
     $xoopsTpl->assign('photo', $photo);
+    // 列表頁以 AJAX 刪除照片時使用的 Token
+    $xoopsTpl->assign('tg_token', $GLOBALS['xoopsSecurity']->createToken());
 
     $tadgallery->get_albums();
 
@@ -135,7 +138,12 @@ function list_photos($csn = '')
     $cate_fancybox->set_type('iframe');
     $cate_fancybox->render(false);
 
-    $colorbox = new ColorBox('.Photo');
+    // 相簿照片改用 FancyBox，同一相簿（data-fancybox-group）可連續切換；關閉時不重新整理
+    $photo_fancybox = new FancyBox('.Photo');
+    $photo_fancybox->render(false);
+
+    // 360 度照片仍以 ColorBox 的 iframe 開啟（由模板初始化）
+    $colorbox = new ColorBox('.Photo360');
     $colorbox->render(false);
     $xoopsTpl->assign('only_thumb', $xoopsModuleConfig['only_thumb']);
     $xoopsTpl->assign('csn', $csn);

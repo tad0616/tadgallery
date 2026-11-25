@@ -75,7 +75,7 @@
       <{foreach from=$block.pics item=p}>
       <li>
         <a href="<{$p.link}>" data-photo="<{$p.pic_url}>" data-sn="<{$p.photo_sn}>" <{$p.fancy_class}>>
-          <img src="<{$p.pic_url}>" alt="<{$p.pic_txt}>" <{if $p.photo_title|default:false}>title="<{$p.photo_title}>"<{/if}> style="<{if $p.direction=="1"}>width:<{$p.width}>px;<{else}>height:<{$p.height}>px;<{/if}>margin:0px 2px;"><span class="sr-only visually-hidden">photo-<{$p.photo_sn}></span>
+          <img src="<{$p.pic_url}>" alt="<{$p.pic_txt}>" <{if $p.photo_title|default:false}>title="<{$p.photo_title|escape}>"<{/if}> style="<{if $p.direction=="1"}>width:<{$p.width}>px;<{else}>height:<{$p.height}>px;<{/if}>margin:0px 2px;"><span class="sr-only visually-hidden">photo-<{$p.photo_sn}></span>
         </a>
       </li>
       <{/foreach}>
@@ -84,5 +84,5 @@
   	<a class="tadgallery_carousel_prev" id="foo2_tadgallery_carousel_prev<{$block.view_csn}>" href="#"><span>prev</span></a>
   	<a class="tadgallery_carousel_next" id="foo2_tadgallery_carousel_next<{$block.view_csn}>" href="#"><span>next</span></a>
   </div>
-  <{include file="$xoops_rootpath/modules/tadgallery/templates/blocks/colorbox.tpl"}>
+  <{include file="$xoops_rootpath/modules/tadgallery/templates/blocks/fancybox.tpl"}>
 <{/if}>

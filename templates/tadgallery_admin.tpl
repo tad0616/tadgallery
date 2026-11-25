@@ -3,6 +3,7 @@
   <{$formValidator_code|default:''}>
 
   <form action="main.php" method="post" id="myForm" name="form1" class="form-horizontal" role="form">
+    <{$token_form|default:''}>
     <div class="row">
       <div class="col-sm-3">
         <div style="height: 300px; overflow: auto;">
@@ -19,7 +20,7 @@
             <div class="col-sm-4">
               <h1>
                 <{if $csn|default:false}>
-                  <a href='../index.php?csn=<{$cate.csn}>' class="my-title" title="<{$link_to_cate|default:''}>"><{$cate.title}> <i class="fa fa-square-caret-right" aria-hidden="true"></i>
+                  <a href='../index.php?csn=<{$cate.csn}>' class="my-title" title="<{$link_to_cate|default:''}>"><{$cate.title|escape}> <i class="fa fa-square-caret-right" aria-hidden="true"></i>
                   </a>
                 <{/if}>
 
@@ -43,7 +44,7 @@
 
           <{if $cate.content|default:false}>
             <div class="alert alert-info">
-              <{$cate.content}>
+              <{$cate.content|escape}>
             </div>
           <{/if}>
 

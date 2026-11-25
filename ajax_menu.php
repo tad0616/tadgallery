@@ -51,7 +51,7 @@ function get_option($of_csn = '', $def_csn = '', $chk_view = 1, $chk_up = 1)
             }
         }
         $selected = $csn == $def_csn ? 'selected' : '';
-        $option .= "<option value='$csn' $selected>/$title</option>\n";
+        $option .= "<option value='$csn' $selected>/" . htmlspecialchars((string) $title, ENT_QUOTES, 'UTF-8') . "</option>\n";
     }
 
     return $option;

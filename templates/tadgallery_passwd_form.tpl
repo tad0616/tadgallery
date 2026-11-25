@@ -20,7 +20,7 @@
 
 <div class="well card card-body bg-light m-1">
   <form action="index.php" method="post" style="display:inline;">
-    <h3><{$title|default:''}></h3>
+    <h3><{$title|default:''|escape}></h3>
     <div class="input-append">
       <input class="col-sm-9" name="passwd" id="appendedInputButton" type="password" value="">
       <input type="hidden" name="csn" value="<{$csn|default:''}>">

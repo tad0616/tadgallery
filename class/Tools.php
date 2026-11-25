@@ -125,7 +125,7 @@ class Tools
         while (list($csn, $title) = $xoopsDB->fetchRow($result)) {
             $selected = ($v == $csn) ? 'selected' : '';
             $count = (empty($cate_count[$csn])) ? 0 : $cate_count[$csn];
-            $option .= "<option value='{$csn}' $selected>{$syb}{$title}({$count})</option>";
+            $option .= "<option value='{$csn}' $selected>{$syb}" . htmlspecialchars((string) $title, ENT_QUOTES, 'UTF-8') . "({$count})</option>";
             $option .= self::get_tad_gallery_block_cate($csn, $level, $v);
         }
 

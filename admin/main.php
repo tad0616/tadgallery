@@ -5,7 +5,7 @@ use XoopsModules\Tadgallery\Tadgallery;
 use XoopsModules\Tadgallery\Tools;
 use XoopsModules\Tadtools\CategoryHelper;
 use XoopsModules\Tadtools\FormValidator;
-use XoopsModules\Tadtools\SweetAlert;
+use XoopsModules\Tadtools\SweetAlert2;
 use XoopsModules\Tadtools\Utility;
 use XoopsModules\Tadtools\Ztree;
 /*-----------引入檔案區--------------*/
@@ -20,6 +20,14 @@ $new_csn = Request::getInt('new_csn');
 $csn     = Request::getInt('csn');
 $mode    = Request::getString('mode');
 $kind    = Request::getString('kind');
+
+// 會改變資料的操作：只接受 POST 並驗證 Token
+$write_ops = ['del', 'move', 'add_good', 'del_good', 'add_tag', 'remove_tag', 'add_title', 'add_description', 'insert_tad_gallery_cate', 'delete_tad_gallery_cate', 'update_tad_gallery_cate'];
+if (in_array($op, $write_ops, true)) {
+    if ('POST' !== Request::getMethod() || !$GLOBALS['xoopsSecurity']->check()) {
+        redirect_header($_SERVER['PHP_SELF'], 3, implode('<br>', $GLOBALS['xoopsSecurity']->getErrors()) ?: _NOPERM);
+    }
+}
 
 switch ($op) {
     case 'del':
@@ -107,6 +115,11 @@ switch ($op) {
 
 /*-----------秀出結果區--------------*/
 $xoopsTpl->assign('now_op', $op);
+$xoopsTpl->assign('token_form', $GLOBALS['xoopsSecurity']->getTokenHTML());
+// 後台的 AJAX（拖曳、排序）自動附上 Token
+if ($xoTheme) {
+    $xoTheme->addScript('', null, "jQuery.ajaxPrefilter(function(o){ if (o.type && o.type.toUpperCase() === 'POST' && /save_(drag|sort|cate_sort)\\.php/.test(o.url)) { o.data = (o.data ? o.data + '&' : '') + 'XOOPS_TOKEN_REQUEST=" . $GLOBALS['xoopsSecurity']->createToken() . "'; } });");
+}
 require_once __DIR__ . '/footer.php';
 
 /*-----------function區--------------*/
@@ -164,8 +177,10 @@ function list_tad_gallery($csn = '')
         $xoTheme->addScript('modules/tadgallery/class/jquery.thumbs/jquery.thumbs.js');
     }
 
-    $SweetAlert = new SweetAlert();
-    $SweetAlert->render('delete_tad_gallery_cate_func', 'main.php?op=delete_tad_gallery_cate&csn=', 'csn');
+    // 刪除相簿改用 POST 送出，Token 放在 POST body
+    $SweetAlert2 = new SweetAlert2();
+    $SweetAlert2->setVar('method', 'post');
+    $SweetAlert2->render('delete_tad_gallery_cate_func', 'main.php', ['op' => 'delete_tad_gallery_cate', 'XOOPS_TOKEN_REQUEST' => $GLOBALS['xoopsSecurity']->createToken(), 'csn']);
 }
 
 //列出所有tad_gallery_cate資料
@@ -209,12 +224,18 @@ function list_tad_gallery_cate_tree($def_csn = '')
     return $data;
 }
 
+//取得批次操作勾選的照片編號（一律轉為整數）
+function get_batch_pics()
+{
+    return array_values(array_filter(array_map('intval', Request::getArray('pic', [], 'POST'))));
+}
+
 //批次搬移
 function batch_move($new_csn = '')
 {
     global $xoopsDB;
     if (\Xmf\Request::hasVar('pic', 'POST')) {
-        $pics = implode(',', $_POST['pic']);
+        $pics = implode(',', get_batch_pics() ?: [0]);
         $sql  = 'UPDATE `' . $xoopsDB->prefix('tad_gallery') . '` SET `csn` =? WHERE `sn` IN(' . $pics . ')';
         Utility::query($sql, 'i', [$new_csn]) or Utility::web_error($sql, __FILE__, __LINE__);
     }
@@ -227,7 +248,7 @@ function batch_add_good()
 {
     global $xoopsDB;
     if (\Xmf\Request::hasVar('pic', 'POST')) {
-        $pics = implode(',', $_POST['pic']);
+        $pics = implode(',', get_batch_pics() ?: [0]);
         $sql  = 'UPDATE `' . $xoopsDB->prefix('tad_gallery') . '` SET `good` = ? WHERE `sn` IN (' . $pics . ')';
         Utility::query($sql, 's', ['1']) or Utility::web_error($sql, __FILE__, __LINE__);
     }
@@ -240,9 +261,9 @@ function batch_add_title()
 {
     global $xoopsDB;
     if (\Xmf\Request::hasVar('pic', 'POST')) {
-        $pics = implode(',', $_POST['pic']);
+        $pics = implode(',', get_batch_pics() ?: [0]);
         $sql  = 'UPDATE `' . $xoopsDB->prefix('tad_gallery') . '` SET `title` = ? WHERE `sn` IN (' . $pics . ')';
-        Utility::query($sql, 's', [$_POST['add_title']]) or Utility::web_error($sql, __FILE__, __LINE__);
+        Utility::query($sql, 's', [Request::getString('add_title', '', 'POST')]) or Utility::web_error($sql, __FILE__, __LINE__);
     }
 
     return;
@@ -253,9 +274,9 @@ function batch_add_description()
 {
     global $xoopsDB;
     if (\Xmf\Request::hasVar('pic', 'POST')) {
-        $pics = implode(',', $_POST['pic']);
+        $pics = implode(',', get_batch_pics() ?: [0]);
         $sql  = 'UPDATE `' . $xoopsDB->prefix('tad_gallery') . '` SET `description` = ? WHERE `sn` IN(' . $pics . ')';
-        Utility::query($sql, 's', [$_POST['add_description']]) or Utility::web_error($sql, __FILE__, __LINE__);
+        Utility::query($sql, 's', [Request::getText('add_description', '', 'POST')]) or Utility::web_error($sql, __FILE__, __LINE__);
     }
     return;
 }
@@ -265,10 +286,11 @@ function batch_add_tag()
 {
     global $xoopsDB;
 
-    $sel_tags_arr = $_POST['tag'];
+    $sel_tags_arr = Request::getArray('tag', [], 'POST');
 
-    if (!empty($_POST['new_tag'])) {
-        $new_tags = explode(',', $_POST['new_tag']);
+    $new_tag = Request::getString('new_tag', '', 'POST');
+    if (!empty($new_tag)) {
+        $new_tags = explode(',', $new_tag);
         foreach ($new_tags as $t) {
             $t                = trim($t);
             $sel_tags_arr[$t] = $t;
@@ -276,7 +298,7 @@ function batch_add_tag()
     }
 
     if (\Xmf\Request::hasVar('pic', 'POST')) {
-        foreach ($_POST['pic'] as $sn) {
+        foreach (get_batch_pics() as $sn) {
             $sql           = 'SELECT `tag` FROM `' . $xoopsDB->prefix('tad_gallery') . '` WHERE `sn` = ?';
             $result        = Utility::query($sql, 'i', [$sn]) or Utility::web_error($sql, __FILE__, __LINE__);
             list($old_tad) = $xoopsDB->fetchRow($result);
@@ -301,7 +323,7 @@ function batch_del_good()
     global $xoopsDB;
 
     if (\Xmf\Request::hasVar('pic', 'POST')) {
-        $pics = implode(',', $_POST['pic']);
+        $pics = implode(',', get_batch_pics() ?: [0]);
 
         $sql = 'UPDATE `' . $xoopsDB->prefix('tad_gallery') . '` SET `good` = ? WHERE `sn` IN (' . $pics . ')';
         Utility::query($sql, 's', ['0']) or Utility::web_error($sql, __FILE__, __LINE__);
@@ -313,7 +335,7 @@ function batch_remove_tag()
 {
     global $xoopsDB;
     if (\Xmf\Request::hasVar('pic', 'POST')) {
-        $pics = implode(',', $_POST['pic']);
+        $pics = implode(',', get_batch_pics() ?: [0]);
         $sql  = 'UPDATE `' . $xoopsDB->prefix('tad_gallery') . '` SET `tag` = ? WHERE `sn` IN (' . $pics . ')';
         Utility::query($sql, 's', ['']) or Utility::web_error($sql, __FILE__, __LINE__);
     }
@@ -323,7 +345,7 @@ function batch_remove_tag()
 function batch_del()
 {
     if (\Xmf\Request::hasVar('pic', 'POST')) {
-        foreach ($_POST['pic'] as $sn) {
+        foreach (get_batch_pics() as $sn) {
             delete_tad_gallery($sn);
         }
     }
@@ -408,12 +430,13 @@ function tad_gallery_cate_form($csn = '')
     $categoryHelper = new CategoryHelper('tad_gallery_cate', 'csn', 'of_csn', 'title');
     $path           = $categoryHelper->getCategoryPath($csn, 'tad_gallery', false);
     // $path = get_tadgallery_cate_path($csn, false);
-    $patharr = array_keys($path);
-    $i       = 0;
+    $patharr  = array_keys($path);
+    $path_arr = [];
+    $i        = 0;
     foreach ($patharr as $k => $of_csn) {
         $j                       = $k + 1;
         $path_arr[$i]['of_csn']  = $of_csn;
-        $path_arr[$i]['def_csn'] = $patharr[$j];
+        $path_arr[$i]['def_csn'] = $patharr[$j] ?? '';
         $i++;
     }
     $xoopsTpl->assign('path_arr', $path_arr);
@@ -427,27 +450,29 @@ function tad_gallery_cate_form($csn = '')
 function insert_tad_gallery_cate()
 {
     global $xoopsDB, $xoopsUser;
-    if (empty($_POST['title'])) {
+    if ('' === Request::getString('title', '', 'POST')) {
         return;
     }
 
-    if (empty($_POST['enable_group']) or in_array('', $_POST['enable_group'])) {
+    $enable_group = Request::getArray('enable_group', [], 'POST');
+    if (empty($enable_group) or in_array('', $enable_group)) {
         $enable_group = '';
     } else {
-        $enable_group = implode(',', $_POST['enable_group']);
+        $enable_group = implode(',', array_map('intval', $enable_group));
     }
 
-    if (empty($_POST['enable_upload_group'])) {
+    $enable_upload_group = Request::getArray('enable_upload_group', [], 'POST');
+    if (empty($enable_upload_group)) {
         $enable_upload_group = '1';
     } else {
-        $enable_upload_group = implode(',', $_POST['enable_upload_group']);
+        $enable_upload_group = implode(',', array_map('intval', $enable_upload_group));
     }
 
     $uid    = $xoopsUser->uid();
-    $of_csn = (int) $_POST['of_csn_menu'];
+    $of_csn = Request::getInt('of_csn_menu', 0, 'POST');
 
     $sql = 'INSERT INTO `' . $xoopsDB->prefix('tad_gallery_cate') . '` (`of_csn`, `title`, `content`, `passwd`, `enable_group`, `enable_upload_group`, `sort`, `mode`, `show_mode`, `cover`, `no_hotlink`, `uid`) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)';
-    Utility::query($sql, 'isssssissssi', [$of_csn, (string) $_POST['title'], (string) $_POST['content'], (string) $_POST['passwd'], (string) $enable_group, (string) $enable_upload_group, (int) $_POST['sort'], (string) $_POST['mode'], (string) $_POST['show_mode'], '', '', $uid]) or Utility::web_error($sql, __FILE__, __LINE__);
+    Utility::query($sql, 'isssssissssi', [$of_csn, Request::getString('title', '', 'POST'), Request::getText('content', '', 'POST'), Request::getString('passwd', '', 'POST'), (string) $enable_group, (string) $enable_upload_group, Request::getInt('sort', 0, 'POST'), Request::getString('mode', '', 'POST'), Request::getString('show_mode', 'normal', 'POST'), '', '', $uid]) or Utility::web_error($sql, __FILE__, __LINE__);
 
     //取得最後新增資料的流水編號
     $csn = $xoopsDB->getInsertId();
@@ -513,7 +538,8 @@ function get_cover($csn = '', $cover = '')
     $option = '';
     while (list($sn, $dir, $filename) = $xoopsDB->fetchRow($result)) {
         $selected = ("small/{$dir}/{$sn}_s_{$filename}" === $cover) ? 'selected' : '';
-        $option .= "<option value='small/{$dir}/{$sn}_s_{$filename}' $selected>{$filename}</option>";
+        $esc_filename = htmlspecialchars((string) $filename, ENT_QUOTES, 'UTF-8');
+        $option .= "<option value='small/{$dir}/{$sn}_s_{$esc_filename}' $selected>{$esc_filename}</option>";
     }
 
     return $option;

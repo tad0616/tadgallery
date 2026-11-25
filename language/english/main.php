@@ -16,6 +16,7 @@ define('_MD_TADGAL_TITLE', 'Photo title:');
 define('_MD_TADGAL_DESCRIPTION', 'Photo description:');
 define('_MD_TADGAL_SAVE', 'Upload');
 define('_MD_TADGAL_IMPORT_UPLOADS_ERROR', 'Upload file "%s" failed!');
+define('_MD_TADGAL_UPLOAD_NOT_IMAGE', 'Only JPG, PNG and GIF image files are allowed!');
 define('_MD_TADGAL_IMPORT_UPLOADS_OK', 'Upload file "%s" successful!');
 define('_MD_TADGAL_ZIP_IMPORT_FORM', 'Upload Zip');
 define('_MD_TADGAL_TO_PATCH_UPLOAD_PAGE', 'After uploading, click here to import photos.');

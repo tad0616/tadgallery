@@ -13,14 +13,14 @@
         <{$smarty.const._MA_TADGAL_TITLE}>
     </label>
     <div class="col-sm-4">
-        <input type="text" name="title" class="validate[required] form-control" value="<{$title|default:''}>" placeholder="<{$smarty.const._MA_TADGAL_TITLE}>">
+        <input type="text" name="title" class="validate[required] form-control" value="<{$title|default:''|escape}>" placeholder="<{$smarty.const._MA_TADGAL_TITLE}>">
     </div>
 
     <label class="col-sm-2 col-form-label control-label text-sm-right text-sm-end">
         <{$smarty.const._MA_TADGAL_PASSWD}>
     </label>
     <div class="col-sm-4">
-        <input type="text" name="passwd" class="form-control" value="<{$passwd|default:''}>" placeholder="<{$smarty.const._MA_TADGAL_PASSWD_DESC}>">
+        <input type="text" name="passwd" class="form-control" value="<{$passwd|default:''|escape}>" placeholder="<{$smarty.const._MA_TADGAL_PASSWD_DESC}>">
     </div>
 </div>
 
@@ -29,7 +29,7 @@
         <{$smarty.const._MA_TADGAL_EDIT_CATE_CONTENT}>
     </label>
     <div class="col-sm-10">
-        <textarea name="content" class="form-control"><{$content|default:''}></textarea>
+        <textarea name="content" class="form-control"><{$content|default:''|escape}></textarea>
     </div>
 </div>
 

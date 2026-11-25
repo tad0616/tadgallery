@@ -7,8 +7,22 @@ require dirname(dirname(dirname(__DIR__))) . '/include/cp_header.php';
 header('HTTP/1.1 200 OK');
 $xoopsLogger->activated = false;
 
-$of_csn = (int) $_POST['of_csn'];
-$csn = (int) $_POST['csn'];
+// 只接受 POST 並驗證 Token（同一頁可能連續操作，不清除 Token）
+if ('POST' !== \Xmf\Request::getMethod() || !$GLOBALS['xoopsSecurity']->check(false)) {
+    header('HTTP/1.1 403 Forbidden');
+    exit(_NOPERM);
+}
+
+$of_csn = \Xmf\Request::getInt('of_csn', 0, 'POST');
+$csn = \Xmf\Request::getInt('csn', 0, 'POST');
+
+// 不可移到自己或自己的子相簿底下
+if ($of_csn === $csn) {
+    die((defined('_MA_TREETABLE_MOVE_ERROR1') ? _MA_TREETABLE_MOVE_ERROR1 : 'Move failed!') . ' (' . date('Y-m-d H:i:s') . ')');
+}
+if (chk_cate_path($csn, $of_csn)) {
+    die((defined('_MA_TREETABLE_MOVE_ERROR2') ? _MA_TREETABLE_MOVE_ERROR2 : 'Move failed!') . ' (' . date('Y-m-d H:i:s') . ')');
+}
 
 $sql = 'UPDATE `' . $xoopsDB->prefix('tad_gallery_cate') . '` SET `of_csn`=? WHERE `csn`=?';
 Utility::query($sql, 'ii', [$of_csn, $csn]) or die('Reset Fail! (' . date('Y-m-d H:i:s') . ')');

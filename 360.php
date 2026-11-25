@@ -1,9 +1,22 @@
 <?php
 use Xmf\Request;
+use XoopsModules\Tadgallery\Tools;
 require_once __DIR__ . '/header.php';
 
-$sn = Request::getInt('sn');
-$photo = Request::getString('file');
+// 不採用網址傳入的 file，改由 sn 在伺服器端取得照片網址，並檢查相簿觀看權限
+$sn    = Request::getInt('sn');
+$pic   = Tools::get_tad_gallery($sn);
+$photo = '';
+if (!empty($pic['sn'])) {
+    $ok_cat = Tools::chk_cate_power();
+    if (empty($pic['csn']) || in_array((int) $pic['csn'], $ok_cat, true)) {
+        $photo = Tools::get_pic_url($pic['dir'], $pic['sn'], $pic['filename']);
+    }
+}
+if ('' === $photo) {
+    header('HTTP/1.1 404 Not Found');
+    exit;
+}
 ?>
 <!DOCTYPE HTML>
 <html>
@@ -19,8 +32,6 @@ $photo = Request::getString('file');
             margin: 0px;
         }
 
-        }font-family:
-
         #panorama {
           width: 100%;
           height: 100%;
@@ -33,7 +44,7 @@ $photo = Request::getString('file');
 pannellum.viewer('panorama', {
     "type": "equirectangular",
     "autoLoad":true,
-    "panorama": "<?php echo $photo; ?>"
+    "panorama": <?php echo json_encode($photo, JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT | JSON_UNESCAPED_SLASHES); ?>
 });
 </script>
 

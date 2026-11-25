@@ -1,15 +1,19 @@
 <?php
 
+use Xmf\Request;
 use XoopsModules\Tadgallery\Tadgallery;
 use XoopsModules\Tadgallery\Tools;
 use XoopsModules\Tadtools\Utility;
+if (!class_exists('XoopsModules\Tadtools\Utility')) {
+    require XOOPS_ROOT_PATH . '/modules/tadtools/preloads/autoloader.php';
+}
 
 xoops_loadLanguage('main', 'tadtools');
-if (! isset($tad_gallery_adm)) {
+if (!isset($tad_gallery_adm)) {
     $tad_gallery_adm = isset($xoopsUser) && \is_object($xoopsUser) ? $xoopsUser->isAdmin() : false;
 }
 
-if (! isset($_SESSION['gallery_list_mode'])) {
+if (!isset($_SESSION['gallery_list_mode'])) {
     $_SESSION['gallery_list_mode'] = 'normal';
 }
 // require_once XOOPS_ROOT_PATH . '/modules/tadgallery/class/Tadgallery.php';
@@ -85,6 +89,7 @@ function get_all_author($now_uid = '')
             $uid_name = empty($uid_name) ? \XoopsUser::getUnameFromId($uid, 0) : $uid_name;
 
             $selected = ($now_uid == $uid) ? 'selected' : '';
+            // getUnameFromId() 回傳的名稱已經過 htmlSpecialChars，不再重複跳脫
             $option .= "<option value='{$uid}' $selected>{$uid_name}</option>";
         }
     }
@@ -104,7 +109,10 @@ function get_all_tag()
 
         foreach ($tag_arr as $val) {
             $val = trim($val);
-            $tag_all[$val]++;
+            if ('' === $val) {
+                continue;
+            }
+            $tag_all[$val] = ($tag_all[$val] ?? 0) + 1;
         }
     }
 
@@ -114,7 +122,7 @@ function get_all_tag()
 //製作標籤勾選單
 function tag_select($tag = '', $id_name = '')
 {
-    $tag_arr = explode(',', $tag);
+    $tag_arr = explode(',', (string) $tag);
 
     $tag_all = get_all_tag();
     $menu    = '';
@@ -124,11 +132,15 @@ function tag_select($tag = '', $id_name = '')
         }
 
         $checked = (in_array($tag, $tag_arr)) ? 'checked' : '';
-        $js_code = (! empty($id_name)) ? " onClick=\"check_one('{$id_name}',false)\" onkeypress=\"check_one('{$id_name}',false)\"" : '';
+        // id_name 會放進 JS 字串，只允許英數、底線與連字號
+        $id_name = preg_replace('/[^A-Za-z0-9_\-]/', '', (string) $id_name);
+        $js_code = (!empty($id_name)) ? " onClick=\"check_one('{$id_name}',false)\" onkeypress=\"check_one('{$id_name}',false)\"" : '';
+        // 標籤由使用者輸入，輸出到 HTML 屬性與內容前一律跳脫
+        $tag_html = htmlspecialchars((string) $tag, ENT_QUOTES, 'UTF-8');
 
         $menu .= "
     <label class=\"checkbox-inline\">
-      <input type=\"checkbox\" name=\"tag[{$tag}]\" value=\"{$tag}\" {$checked} {$js_code}>{$tag}
+      <input type=\"checkbox\" name=\"tag[{$tag_html}]\" value=\"{$tag_html}\" {$checked} {$js_code}>{$tag_html}
     </label>
     ";
     }
@@ -142,6 +154,77 @@ function update_tad_gallery_good($sn = '', $v = '0')
     global $xoopsDB;
     $sql = 'UPDATE `' . $xoopsDB->prefix('tad_gallery') . '` SET `good`=? WHERE `sn`=?';
     Utility::query($sql, 'si', [$v, $sn]) or Utility::web_error($sql, __FILE__, __LINE__);
+}
+
+//判斷目前登入者能否管理（修改／刪除）某張照片：擁有者、該相簿上傳群組、管理員
+function can_manage_tad_gallery($sn = 0)
+{
+    global $xoopsUser, $tad_gallery_adm;
+
+    $sn = (int) $sn;
+    if (empty($sn) || !is_object($xoopsUser)) {
+        return false;
+    }
+
+    $pic = Tools::get_tad_gallery($sn);
+    if (empty($pic) || empty($pic['sn'])) {
+        return false;
+    }
+
+    if ($tad_gallery_adm) {
+        return true;
+    }
+
+    if ((int) $pic['uid'] === (int) $xoopsUser->uid()) {
+        return true;
+    }
+
+    $upload_powers = Tools::chk_cate_power('upload');
+
+    return in_array((int) $pic['csn'], $upload_powers, true);
+}
+
+//目前使用者是否可上傳到指定相簿
+function can_upload_to_cate($csn = 0)
+{
+    global $tad_gallery_adm;
+    $csn = (int) $csn;
+    if (empty($csn)) {
+        return false;
+    }
+    if ($tad_gallery_adm) {
+        return true;
+    }
+
+    return in_array($csn, Tools::chk_cate_power('upload'), true);
+}
+
+//判斷目前登入者能否管理（修改／刪除）某個相簿：擁有者、該相簿上傳群組、管理員
+function can_manage_tad_gallery_cate($csn = 0)
+{
+    global $xoopsUser, $tad_gallery_adm;
+
+    $csn = (int) $csn;
+    if (empty($csn) || !is_object($xoopsUser)) {
+        return false;
+    }
+
+    $cate = Tools::get_tad_gallery_cate($csn);
+    if (empty($cate) || empty($cate['csn'])) {
+        return false;
+    }
+
+    if ($tad_gallery_adm) {
+        return true;
+    }
+
+    if ((int) $cate['uid'] === (int) $xoopsUser->uid()) {
+        return true;
+    }
+
+    $upload_powers = Tools::chk_cate_power('upload');
+
+    return in_array($csn, $upload_powers, true);
 }
 
 //找出上一張或下一張
@@ -189,7 +272,9 @@ function delete_tad_gallery($sn = '')
         unlink(_TADGAL_UP_FILE_DIR . "medium/{$pic['dir']}/{$sn}_m_{$pic['filename']}");
     }
 
-    unlink(_TADGAL_UP_FILE_DIR . "{$pic['dir']}/{$sn}_{$pic['filename']}");
+    if (is_file(_TADGAL_UP_FILE_DIR . "{$pic['dir']}/{$sn}_{$pic['filename']}")) {
+        unlink(_TADGAL_UP_FILE_DIR . "{$pic['dir']}/{$sn}_{$pic['filename']}");
+    }
 
     return $pic['csn'];
 }
@@ -240,13 +325,13 @@ function get_tad_gallery_cate_option($this_csn = 0, $this_of_csn = 0, $show_all 
         $csn    = (int) $csn;
 
         if ($chk_view and is_array($ok_cat)) {
-            if (! in_array($csn, $ok_cat)) {
+            if (!in_array($csn, $ok_cat)) {
                 continue;
             }
         }
 
         if ($chk_up and is_array($ok_up_cat)) {
-            if (! in_array($csn, $ok_up_cat)) {
+            if (!in_array($csn, $ok_up_cat)) {
                 continue;
             }
         }
@@ -281,7 +366,7 @@ function generate_option($option_arr = [], $this_csn = '', $this_of_csn = '', $s
     foreach ($option_arr[$parent_csn] as $sub_option) {
         $csn      = $sub_option['csn'];
         $selected = ($this_of_csn == $csn) ? "selected" : "";
-        $options .= "<option value='{$csn}' $selected>{$syb}{$sub_option['title']}</option>";
+        $options .= "<option value='{$csn}' $selected>{$syb}" . htmlspecialchars((string) $sub_option['title'], ENT_QUOTES, 'UTF-8') . "</option>";
         if (isset($option_arr[$csn])) {
             $options .= generate_option($option_arr, $this_csn, $this_of_csn, $show_all, $csn, $level);
         }
@@ -289,38 +374,60 @@ function generate_option($option_arr = [], $this_csn = '', $this_of_csn = '', $s
     return $options;
 }
 
-//更新tad_gallery_cate某一筆資料
+//更新tad_gallery_cate某一筆資料（只更新表單有送出的欄位，不改變相簿擁有者）
 function update_tad_gallery_cate($csn = '')
 {
     global $xoopsDB, $xoopsUser;
 
-    if ($xoopsUser) {
-        $uid = $xoopsUser->uid();
-    } else {
+    $csn = (int) $csn;
+    if (!is_object($xoopsUser)) {
         redirect_header(XOOPS_URL . '/user.php', 3, _TADGAL_NO_UPLOAD_POWER);
     }
-
-    if (empty($_POST['enable_group']) or in_array('', $_POST['enable_group'])) {
-        $enable_group = '';
-    } else {
-        $enable_group = implode(',', $_POST['enable_group']);
+    if (empty($csn)) {
+        return $csn;
     }
 
-    if (empty($_POST['enable_upload_group'])) {
-        $enable_upload_group = '1';
-    } else {
-        $enable_upload_group = implode(',', $_POST['enable_upload_group']);
+    $enable_group = Request::getArray('enable_group', [], 'POST');
+    $enable_group = (empty($enable_group) or in_array('', $enable_group)) ? '' : implode(',', array_map('intval', $enable_group));
+
+    $enable_upload_group = Request::getArray('enable_upload_group', [], 'POST');
+    $enable_upload_group = empty($enable_upload_group) ? '1' : implode(',', array_map('intval', $enable_upload_group));
+
+    $cols   = ['`title` = ?', '`passwd` = ?', '`enable_group` = ?', '`enable_upload_group` = ?', '`show_mode` = ?'];
+    $types  = 'sssss';
+    $values = [
+        Request::getString('title', '', 'POST'),
+        Request::getString('passwd', '', 'POST'),
+        $enable_group,
+        $enable_upload_group,
+        Request::getString('show_mode', 'normal', 'POST'),
+    ];
+
+    // 後台表單用 of_csn_menu、前台編輯表單用 csn_menu，兩者皆代表上層相簿
+    if (Request::hasVar('of_csn_menu', 'POST') || Request::hasVar('csn_menu', 'POST')) {
+        $of_csn = Request::hasVar('of_csn_menu', 'POST') ? Request::getInt('of_csn_menu', 0, 'POST') : Request::getInt('csn_menu', 0, 'POST');
+        // 不可把相簿移到自己底下
+        if ($of_csn !== $csn) {
+            $cols[] = '`of_csn` = ?';
+            $types .= 'i';
+            $values[] = $of_csn;
+        }
     }
 
-    $title     = (string) $_POST['title'];
-    $content   = (string) $_POST['content'];
-    $mode      = (string) $_POST['mode'];
-    $show_mode = (string) $_POST['show_mode'];
-    $cover     = (string) $_POST['cover'];
-    $of_csn    = (int) $_POST['of_csn_menu'];
+    // 以下欄位只有表單有送出時才更新，避免前台編輯時被清空
+    foreach (['content', 'mode', 'cover'] as $col) {
+        if (Request::hasVar($col, 'POST')) {
+            $cols[] = "`{$col}` = ?";
+            $types .= 's';
+            $values[] = 'content' === $col ? Request::getText($col, '', 'POST') : Request::getString($col, '', 'POST');
+        }
+    }
 
-    $sql = 'UPDATE `' . $xoopsDB->prefix('tad_gallery_cate') . '` SET `of_csn` = ?, `title` = ?, `content` = ?, `passwd` = ?, `enable_group` = ?, `enable_upload_group` = ?, `mode` = ?, `show_mode` = ?, `uid` = ?, `cover` = ? WHERE `csn` = ?';
-    Utility::query($sql, 'isssssssisi', [$of_csn, $title, $content, $_POST['passwd'], $enable_group, $enable_upload_group, $mode, $show_mode, $uid, $cover, $csn]) or Utility::web_error($sql, __FILE__, __LINE__);
+    $types .= 'i';
+    $values[] = $csn;
+
+    $sql = 'UPDATE `' . $xoopsDB->prefix('tad_gallery_cate') . '` SET ' . implode(', ', $cols) . ' WHERE `csn` = ?';
+    Utility::query($sql, $types, $values) or Utility::web_error($sql, __FILE__, __LINE__);
 
     return $csn;
 }
@@ -330,40 +437,53 @@ function update_tad_gallery($sn = '')
 {
     global $xoopsDB;
 
-    $csn = (string) $_POST['csn_menu'];
-
-    if (! empty($_POST['new_csn'])) {
-        $sort = (int) $_POST['sort'];
-
-        $csn = add_tad_gallery_cate($csn, $_POST['new_csn'], $sort);
+    $sn  = (int) $sn;
+    $pic = Tools::get_tad_gallery($sn);
+    if (empty($pic['sn'])) {
+        return;
     }
 
-    $title       = (string) $_POST['title'];
-    $description = (string) $_POST['description'];
-    $new_tag     = (string) $_POST['new_tag'];
+    $csn = Request::getInt('csn_menu', (int) $pic['csn'], 'POST');
 
-    $all_tag = isset($_POST['tag']) && is_array($_POST['tag']) ? implode(',', $_POST['tag']) : '';
+    $new_csn = Request::getString('new_csn', '', 'POST');
+    if (!empty($new_csn)) {
+        $csn = add_tad_gallery_cate($csn, $new_csn, Request::getInt('sort', 0, 'POST'));
+    }
 
-    if (! empty($new_tag)) {
+    // 移到其他相簿時，目的相簿也必須有上傳權限
+    if ((int) $csn !== (int) $pic['csn'] && !can_upload_to_cate($csn)) {
+        redirect_header($_SERVER['PHP_SELF'], 3, _TADGAL_NO_UPLOAD_POWER);
+    }
+
+    $title       = Request::getString('title', '', 'POST');
+    $description = Request::getText('description', '', 'POST');
+    $new_tag     = Request::getString('new_tag', '', 'POST');
+
+    $tags    = Request::getArray('tag', [], 'POST');
+    $all_tag = implode(',', array_map('strval', $tags));
+
+    $new_tags = [];
+    if (!empty($new_tag)) {
         $new_tags = explode(',', $new_tag);
     }
 
     foreach ($new_tags as $tag) {
-        if (! empty($tag)) {
-            $tag = trim($tag);
+        $tag = trim($tag);
+        if ('' !== $tag) {
             $all_tag .= ",{$tag}";
         }
     }
 
-    $is360 = (int) $_POST['is360'];
+    $is360 = Request::getInt('is360', 0, 'POST');
 
     $sql = 'UPDATE `' . $xoopsDB->prefix('tad_gallery') . '` SET `csn`=?, `title`=?, `description`=?, `tag`=?, `is360`=? WHERE `sn`=?';
     Utility::query($sql, 'issssi', [$csn, $title, $description, $all_tag, $is360, $sn]) or Utility::web_error($sql, __FILE__, __LINE__);
 
-    //設為封面
-    if (! empty($_POST['cover'])) {
-        $sql = 'UPDATE `' . $xoopsDB->prefix('tad_gallery_cate') . '` SET `cover`=? WHERE `csn`=?';
-        Utility::query($sql, 'si', [$_POST['cover'], $_POST['csn']]) or Utility::web_error($sql, __FILE__, __LINE__);
+    //設為封面（封面路徑由伺服器端產生，不採用表單送來的值）
+    if (Request::hasVar('cover', 'POST')) {
+        $cover = "small/{$pic['dir']}/{$sn}_s_{$pic['filename']}";
+        $sql   = 'UPDATE `' . $xoopsDB->prefix('tad_gallery_cate') . '` SET `cover`=? WHERE `csn`=?';
+        Utility::query($sql, 'si', [$cover, $csn]) or Utility::web_error($sql, __FILE__, __LINE__);
     }
 }
 
@@ -388,8 +508,10 @@ function delete_tad_gallery_cate($csn = '')
     Utility::query($sql, 'i', [$csn]) or Utility::web_error($sql, __FILE__, __LINE__);
 
     //刪掉RSS
-    $rss_filename = _TADGAL_UP_FILE_DIR . "photos{$csn}.rss";
-    unlink($rss_filename);
+    $rss_filename = _TADGAL_UP_FILE_DIR . 'photos' . (int) $csn . '.rss';
+    if (is_file($rss_filename)) {
+        unlink($rss_filename);
+    }
 }
 
 //自動取得某分類下最大的排序
@@ -429,20 +551,22 @@ function add_tad_gallery_cate($csn = 0, $new_csn = '', $sort = 0)
     }
 
     //檢查目前使用者是否在可上傳的分類中
-    if (! in_array($csn, $upload_powers)) {
+    if (!in_array($csn, $upload_powers)) {
         redirect_header($_SERVER['PHP_SELF'], 3, _TADGAL_NO_UPLOAD_POWER);
     }
 
-    if (empty($_POST['enable_group'])) {
+    $post_enable_group = Request::getArray('enable_group', [], 'POST');
+    if (empty($post_enable_group)) {
         $enable_group = $cate['enable_group'];
     } else {
-        $enable_group = implode(',', $_POST['enable_group']);
+        $enable_group = implode(',', array_map('intval', $post_enable_group));
     }
 
-    if (empty($_POST['enable_upload_group'])) {
+    $post_enable_upload_group = Request::getArray('enable_upload_group', [], 'POST');
+    if (empty($post_enable_upload_group)) {
         $enable_upload_group = $cate['enable_upload_group'];
     } else {
-        $enable_upload_group = implode(',', $_POST['enable_upload_group']);
+        $enable_upload_group = implode(',', array_map('intval', $post_enable_upload_group));
     }
 
     // $sort = (empty($sort)) ? auto_get_csn_sort() : $sort;
@@ -451,7 +575,7 @@ function add_tad_gallery_cate($csn = 0, $new_csn = '', $sort = 0)
     $sort = (int) $sort;
 
     $sql = 'INSERT INTO `' . $xoopsDB->prefix('tad_gallery_cate') . '` (`of_csn`, `title`, `content`, `passwd`, `enable_group`, `enable_upload_group`, `sort`, `mode`, `show_mode`, `cover`, `no_hotlink`, `uid`) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)';
-    Utility::query($sql, 'isssssissssi', [$csn, $new_csn, '', '', $enable_group, $enable_upload_group, $sort, (string) $_POST['mode'], 'normal', '', '', $uid]) or Utility::web_error($sql, __FILE__, __LINE__);
+    Utility::query($sql, 'isssssissssi', [$csn, $new_csn, '', '', $enable_group, $enable_upload_group, $sort, Request::getString('mode', '', 'POST'), 'normal', '', '', $uid]) or Utility::web_error($sql, __FILE__, __LINE__);
     //取得最後新增資料的流水編號
     $csn = $xoopsDB->getInsertId();
 

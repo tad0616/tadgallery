@@ -3,7 +3,7 @@ use Xmf\Request;
 use XoopsModules\Tadgallery\Tools;
 use XoopsModules\Tadtools\CategoryHelper;
 use XoopsModules\Tadtools\FancyBox;
-use XoopsModules\Tadtools\SweetAlert;
+use XoopsModules\Tadtools\SweetAlert2;
 use XoopsModules\Tadtools\Utility;
 /*-----------引入檔案區--------------*/
 require_once 'header.php';
@@ -14,6 +14,19 @@ require_once XOOPS_ROOT_PATH . '/header.php';
 $op  = Request::getString('op');
 $sn  = Request::getInt('sn');
 $csn = Request::getInt('csn');
+
+// 會改變資料的操作：只接受 POST，並驗證 Token 與權限
+if (in_array($op, ['good', 'good_del', 'delete_tad_gallery'], true)) {
+    if ('POST' !== Request::getMethod()) {
+        redirect_header("view.php?sn={$sn}", 3, _NOPERM);
+    }
+    if (! $GLOBALS['xoopsSecurity']->check()) {
+        redirect_header("view.php?sn={$sn}", 3, implode('<br>', $GLOBALS['xoopsSecurity']->getErrors()));
+    }
+    if (! can_manage_tad_gallery($sn)) {
+        redirect_header("view.php?sn={$sn}", 3, _NOPERM);
+    }
+}
 
 switch ($op) {
     case 'good':
@@ -124,13 +137,16 @@ function view_pic($sn = 0)
     $title     = (empty($title)) ? $filename : $title;
     $div_width = $xoopsModuleConfig['thumbnail_m_width'] + 30;
 
-    if ($uid == $nowuid or $tad_gallery_adm) {
+    if (can_manage_tad_gallery($sn)) {
         $xoopsTpl->assign('show_del', 1);
         $xoopsTpl->assign('good', $good);
+        $xoopsTpl->assign('token_form', $GLOBALS['xoopsSecurity']->getTokenHTML());
 
-        $SweetAlert = new SweetAlert();
-        $SweetAlert->render("delete_tad_gallery_func", "{$_SERVER['PHP_SELF']}?op=delete_tad_gallery&sn=", 'sn');
-
+        // 刪除改用 POST 送出，Token 放在 POST body
+        $SweetAlert2 = new SweetAlert2();
+        $SweetAlert2->setVar('method', 'post');
+        $SweetAlert2->render('delete_tad_gallery_func', 'view.php', ['op' => 'delete_tad_gallery', 'XOOPS_TOKEN_REQUEST' => $GLOBALS['xoopsSecurity']->createToken(), 'sn']);
+        $del_btn = '';
     } else {
         $del_btn = '';
     }
@@ -168,13 +184,16 @@ function view_pic($sn = 0)
 
     $xoopsTpl->assign('div_width', $div_width);
 
+    // meta 內容先跳脫
+    $esc_title       = htmlspecialchars((string) $title, ENT_QUOTES, 'UTF-8');
+    $esc_description = htmlspecialchars(strip_tags((string) $description), ENT_QUOTES, 'UTF-8');
     $fb_tag = "
-      <meta property=\"og:title\" content=\"{$title}\">
-      <meta property=\"og:description\" content=\"{$description}\">
+      <meta property=\"og:title\" content=\"{$esc_title}\">
+      <meta property=\"og:description\" content=\"{$esc_description}\">
       <meta property=\"og:image\" content=\"" . Tools::get_pic_url($dir, $sn, $filename, 'm') . '">
       ';
     $xoopsTpl->assign('xoops_module_header', $fb_tag);
-    $xoopsTpl->assign('xoops_pagetitle', $title);
+    $xoopsTpl->assign('xoops_pagetitle', $esc_title);
     if (is_object($xoTheme)) {
         $xoTheme->addMeta('meta', 'keywords', $title);
         $xoTheme->addMeta('meta', 'description', $description);

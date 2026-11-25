@@ -36,8 +36,10 @@ function tadgallery_list($options)
         $tadgallery->set_view_csn($view_csn);
     }
 
+    // 每種區塊使用各自的燈箱 class，不同區塊的照片不會被併成同一組
+    $fancy_class = 'tad_gallery_colorbox_list_' . $view_csn;
     if ($options[12]) {
-        $tadgallery->set_display2fancybox('tad_gallery_colorbox_' . $view_csn);
+        $tadgallery->set_display2fancybox($fancy_class);
     }
 
     $tadgallery->set_orderby($order_by);
@@ -67,6 +69,7 @@ function tadgallery_list($options)
     }
     //die(var_export($pics));
     $block['view_csn'] = $view_csn;
+    $block['fancy_class'] = $fancy_class;
     $block['width'] = $width;
     $block['height'] = $height;
     $block['margin'] = $margin;

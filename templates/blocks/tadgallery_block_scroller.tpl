@@ -51,8 +51,8 @@
       <div class="scroller_container_blur">
         <div class="scroller_container_shadow">
           <div class="scroller_container_shadow_content">
-            <a href="<{$xoops_url}>/modules/tadgallery/view.php?sn=<{$p.photo_sn}>"><img src="<{$p.pic_url}>" alt="<{$p.photo_title}>" title="<{$p.pic_txt|default:'pic'}>" style="width:100%;"></a>
-            <div style="padding:4px;margin-top:4px;font-size: 0.8em;color:#606060"><{$p.photo_title}></div>
+            <a href="<{$xoops_url}>/modules/tadgallery/view.php?sn=<{$p.photo_sn}>"><img src="<{$p.pic_url}>" alt="<{$p.photo_title|escape}>" title="<{$p.pic_txt|default:'pic'}>" style="width:100%;"></a>
+            <div style="padding:4px;margin-top:4px;font-size: 0.8em;color:#606060"><{$p.photo_title|escape}></div>
             <{$p.description}>
           </div>
         </div>

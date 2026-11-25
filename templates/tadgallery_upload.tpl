@@ -9,7 +9,7 @@
     </ul>
     <div class="resp-tabs-container vert">
         <div>
-            <form action="uploads.php" method="post" id="myForm_upload_pics" enctype="multipart/form-data" onsubmit="return chk_csn(this.csn.value,this.new_csn.value);" class="form-horizontal" role="form">
+            <form action="uploads.php" method="post" id="tg_multi_upload_form" enctype="multipart/form-data" onsubmit="return chk_csn(this.csn.value,this.new_csn.value);" class="form-horizontal" role="form">
                 <div class="form-group row mb-3">
                     <label class="col-sm-2 col-form-label text-sm-right text-sm-end control-label"><{$smarty.const._MD_TADGAL_CSN}></label>
                     <div class="col-sm-10 controls">
@@ -48,7 +48,7 @@
                 <div class="form-group row mb-3">
                     <label class="col-sm-2 col-form-label text-sm-right text-sm-end control-label"></label>
                     <div class="col-sm-10 controls">
-                    <input type="hidden" name="op" value="upload_muti_file">
+                    <input type="hidden" name="op" value="upload_muti_file"><{$import_token|default:''}>
                     <button type="submit" class="btn btn-primary"><i class="fa fa-floppy-disk" aria-hidden="true"></i>  <{$smarty.const._TAD_SAVE}></button>
                     </div>
                 </div>
@@ -56,7 +56,7 @@
             </form>
         </div>
         <div>
-            <form action="uploads.php" method="post" id="myForm" enctype="multipart/form-data" onsubmit="return chk_csn(this.csn.value,this.new_csn.value);" class="form-horizontal" role="form">
+            <form action="uploads.php" method="post" id="tg_single_upload_form" enctype="multipart/form-data" onsubmit="return chk_csn(this.csn.value,this.new_csn.value);" class="form-horizontal" role="form">
 
                 <div class="form-group row mb-3">
                     <label class="col-sm-2 col-form-label text-sm-right text-sm-end control-label"><{$smarty.const._MD_TADGAL_CSN}></label>
@@ -76,7 +76,7 @@
                 <div class="form-group row mb-3">
                     <label class="col-sm-2 col-form-label text-sm-right text-sm-end control-label"><{$smarty.const._MD_TADGAL_TITLE}></label>
                     <div class="col-sm-10 controls">
-                    <input type="text" name="title" class="form-control" value="<{$title|default:''}>">
+                    <input type="text" name="title" class="form-control" value="<{$title|default:''|escape}>">
                     </div>
                 </div>
 
@@ -113,14 +113,14 @@
                     <div class="col-sm-10 controls">
                     <{$tag_select|default:''}>
                     <input type="hidden" name="sn" value="<{$sn|default:''}>">
-                    <input type="hidden" name="op" value="<{$op|default:''}>">
+                    <input type="hidden" name="op" value="<{$op|default:''}>"><{$import_token|default:''}>
                     <button type="submit" class="btn btn-primary"><{$smarty.const._MD_TADGAL_SAVE}></button>
                     </div>
                 </div>
             </form>
         </div>
         <div>
-            <form action="uploads.php" method="post" id="myForm_upload_pics" enctype="multipart/form-data" class="form-horizontal" role="form">
+            <form action="uploads.php" method="post" id="tg_zip_upload_form" enctype="multipart/form-data" class="form-horizontal" role="form">
                 <div class="form-group row mb-3">
                     <label class="col-sm-3 col-form-label text-sm-right text-sm-end control-label"><{$smarty.const._MD_TADGAL_ZIP}></label>
                     <div class="col-sm-9 controls">
@@ -131,7 +131,7 @@
                 <div class="form-group row mb-3">
                     <label class="col-sm-2 col-form-label text-sm-right text-sm-end control-label"></label>
                     <div class="col-sm-10 controls">
-                    <input type="hidden" name="op" value="upload_zip_file">
+                    <input type="hidden" name="op" value="upload_zip_file"><{$import_token|default:''}>
                     <button type="submit" class="btn btn-primary"><{$smarty.const._MD_TADGAL_SAVE}></button>
                     </div>
                 </div>
@@ -144,8 +144,9 @@
                 <span style="color: #8C288C;"><{$smarty.const._TADGAL_UP_IMPORT_DIR}></span>
             </div>
 
-            <form action="<{$xoops_url}>/modules/tadgallery/uploads.php" method="post" id="myForm" class="form-horizontal" role="form">
+            <form action="<{$xoops_url}>/modules/tadgallery/uploads.php" method="post" id="tg_import_form" class="form-horizontal" role="form">
                 <input type="hidden" name="op" value="import_tad_gallery">
+                <{$import_token|default:''}>
 
                 <div class="form-group row mb-3">
                     <label class="col-sm-2 control-label col-form-label text-sm-right"><{$smarty.const._MD_TADGAL_IMPORT_CSN}></label>

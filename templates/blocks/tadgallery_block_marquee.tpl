@@ -31,6 +31,13 @@
     var scroll_end = document.getElementById("scroll_end<{$block.view_csn}>");
     var scroll_div = document.getElementById("scroll_div<{$block.view_csn}>");
     scroll_end.innerHTML=scroll_begin.innerHTML
+    // 複製出來的連結不加入燈箱分組，點選時改開啟對應的原始照片，避免同一張照片在燈箱中重複出現
+    $(scroll_end).find('a[data-fancybox-group]').each(function(i){
+      $(this).removeAttr('data-fancybox-group').removeClass('<{$block.fancy_class|default:''}>').on('click', function(e){
+        e.preventDefault();
+        $(scroll_begin).find('a[data-fancybox-group]').eq(i).trigger('click');
+      });
+    });
       function Marquee(){
         if(scroll_end.offsetWidth-scroll_div.scrollLeft<=0)
           scroll_div.scrollLeft-=scroll_begin.offsetWidth
@@ -52,7 +59,7 @@
           <{foreach from=$block.pics item=photo}>
             <li>
               <a href="<{$photo.link}>" data-photo="<{$photo.pic_url}>" data-sn="<{$photo.photo_sn}>" <{$photo.fancy_class}>>
-                <img src="<{$photo.pic_url}>" alt="<{$photo.photo_title}>" <{if $photo.photo_title|default:false}>title="<{$photo.photo_title}>"<{/if}>>
+                <img src="<{$photo.pic_url}>" alt="<{$photo.photo_title|escape}>" <{if $photo.photo_title|default:false}>title="<{$photo.photo_title|escape}>"<{/if}>>
                 <span class="sr-only visually-hidden">photo-<{$photo.photo_sn}></span>
               </a>
             </li>
@@ -64,5 +71,5 @@
   </div>
   <!--gundong-->
   <script type="text/javascript">ScrollImgLeft<{$block.view_csn}>();</script>
-  <{include file="$xoops_rootpath/modules/tadgallery/templates/blocks/colorbox.tpl"}>
+  <{include file="$xoops_rootpath/modules/tadgallery/templates/blocks/fancybox.tpl"}>
 <{/if}>
