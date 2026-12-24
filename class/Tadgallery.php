@@ -290,7 +290,7 @@ class Tadgallery
                 $cover = str_replace('_s_', '_m_', $cover);
             }
 
-            $cover_pic = empty($cover) ? $this->random_cover($fcsn, 'm') : XOOPS_URL . "/uploads/tadgallery/{$cover}";
+            $cover_pic = empty($cover) ? $this->random_cover($fcsn, 'm') : XOOPS_URL . '/uploads/tadgallery/' . Tools::url_path($cover);
 
             $albums[$i]['cover_pic'] = $cover_pic;
             $albums[$i]['csn'] = $fcsn;

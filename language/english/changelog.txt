@@ -2,12 +2,14 @@ Tad Gallery 5.2 (unreleased)
 ====================================
 1. Fixed a security issue where code in a member's real name could run when a 360-degree photo was opened
 2. Fixed a security issue where code in an album name could run in the admin album tree and the album title link
-3. Fixed a security issue where code in a photo title could run in the "Photo scrollbar" block
-4. Fixed a security issue where code in a photo description could run in the "Thumbnails list" block when text was shown
-5. Fixed a security issue where code in a photo file could run on the EXIF page
-6. Fixed the admin album tree not showing when an album name contained a single quote
-7. Fixed "&" and quotes in member names showing as codes in the photo lightbox
-8. The minimum requirements are now PHP 8.3 and XOOPS 2.5.11
+3. Fixed a security issue where code in an album cover or a photo file name could run
+4. Fixed a security issue where code in a photo title could run in the "Photo scrollbar" block
+5. Fixed a security issue where code in a photo description could run in the "Thumbnails list" block when text was shown
+6. Fixed a security issue where code in a photo file could run on the EXIF page
+7. Fixed the admin album tree not showing when an album name contained a single quote
+8. Fixed "&" and quotes in member names showing as codes in the photo lightbox
+9. Fixed photos not showing when the file name contained #, % or a single quote
+10. The minimum requirements are now PHP 8.3 and XOOPS 2.5.11
 
 Tad Gallery 5.1 (released on 2026-11-25)
 ====================================

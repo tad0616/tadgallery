@@ -171,6 +171,12 @@ class Tools
         return $ok_cat;
     }
 
+    //把照片路徑轉成可放進網頁的網址（檔名與封面可能由使用者決定，引號、角括號等字元都要編碼）
+    public static function url_path($path = '')
+    {
+        return strtr((string) $path, ['%' => '%25', '"' => '%22', "'" => '%27', '<' => '%3C', '>' => '%3E', '&' => '%26', '\\' => '%5C', '?' => '%3F', '#' => '%23']);
+    }
+
     //取得圖片網址
     public static function get_pic_url($dir = '', $sn = '', $filename = '', $kind = '', $path_kind = '')
     {
@@ -179,20 +185,23 @@ class Tools
         }
 
         $show_path = ('dir' === $path_kind) ? _TADGAL_UP_FILE_DIR : _TADGAL_UP_FILE_URL;
+        // 網址要編碼；實體路徑維持原樣
+        $show_dir  = ('dir' === $path_kind) ? $dir : self::url_path($dir);
+        $show_name = ('dir' === $path_kind) ? $filename : self::url_path($filename);
 
         if ('m' === $kind) {
             if (is_file(_TADGAL_UP_FILE_DIR . "medium/{$dir}/{$sn}_m_{$filename}")) {
-                return "{$show_path}medium/{$dir}/{$sn}_m_{$filename}";
+                return "{$show_path}medium/{$show_dir}/{$sn}_m_{$show_name}";
             }
         } elseif ('s' === $kind) {
             if (is_file(_TADGAL_UP_FILE_DIR . "small/{$dir}/{$sn}_s_{$filename}")) {
-                return "{$show_path}small/{$dir}/{$sn}_s_{$filename}";
+                return "{$show_path}small/{$show_dir}/{$sn}_s_{$show_name}";
             } elseif (is_file(_TADGAL_UP_FILE_DIR . "medium/{$dir}/{$sn}_m_{$filename}")) {
-                return "{$show_path}medium/{$dir}/{$sn}_m_{$filename}";
+                return "{$show_path}medium/{$show_dir}/{$sn}_m_{$show_name}";
             }
         }
 
-        return "{$show_path}{$dir}/{$sn}_{$filename}";
+        return "{$show_path}{$show_dir}/{$sn}_{$show_name}";
     }
 
     //以流水號取得某相片資料

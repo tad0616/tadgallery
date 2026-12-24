@@ -71,7 +71,7 @@
         </div>
 
         <div class="col-sm-2">
-        <select class="form-control form-select" name="cover" size=6 onChange="document.getElementById('pic').src='<{$smarty.const.XOOPS_URL}>/uploads/tadgallery/'+ this.value" title="select cover">
+        <select class="form-control form-select" name="cover" size=6 onChange="document.getElementById('pic').src='<{$smarty.const.XOOPS_URL}>/uploads/tadgallery/'+ this.value.split('/').map(encodeURIComponent).join('/')" title="select cover">
             <{$cover_select|default:''}>
         </select>
         </div>

@@ -426,7 +426,7 @@ function tad_gallery_cate_form($csn = '')
 
     $xoopsTpl->assign('cate_show_option', $cate_show_option);
 
-    $cover_default = (!empty($cover)) ? XOOPS_URL . "/uploads/tadgallery/{$cover}" : '../images/folder_picture.png';
+    $cover_default = (!empty($cover)) ? XOOPS_URL . '/uploads/tadgallery/' . Tools::url_path($cover) : '../images/folder_picture.png';
     $xoopsTpl->assign('cover_default', $cover_default);
 
     $categoryHelper = new CategoryHelper('tad_gallery_cate', 'csn', 'of_csn', 'title');
