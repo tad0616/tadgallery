@@ -458,14 +458,16 @@ class Tadgallery
 
             $photo[$i]['sn'] = $sn;
             $photo[$i]['title'] = $title;
-            $photo[$i]['description'] = nl2br($description);
+            // 網頁由樣板跳脫後再以樣式換行；App 介面維持原本的格式
+            $photo[$i]['description'] = ('app' === $mode) ? nl2br($description) : $description;
             $photo[$i]['filename'] = $filename;
             $photo[$i]['counter'] = $counter;
             $photo[$i]['tag'] = $tag;
             $photo[$i]['photo_sort'] = $photo_sort;
-            $photo[$i]['photo_l'] = Tools::get_pic_url($dir, $sn, $filename);
-            $photo[$i]['photo_m'] = Tools::get_pic_url($dir, $sn, $filename, 'm');
-            $photo[$i]['photo_s'] = Tools::get_pic_url($dir, $sn, $filename, 's');
+            $path_kind = ('app' === $mode) ? 'raw' : '';
+            $photo[$i]['photo_l'] = Tools::get_pic_url($dir, $sn, $filename, '', $path_kind);
+            $photo[$i]['photo_m'] = Tools::get_pic_url($dir, $sn, $filename, 'm', $path_kind);
+            $photo[$i]['photo_s'] = Tools::get_pic_url($dir, $sn, $filename, 's', $path_kind);
             $photo[$i]['album_title'] = $album_title;
             $photo[$i]['is360'] = $is360;
             // preg_match("/\[Model\]=(.*)\|\|\[IFD0\]\[DateTime\]/", $exif, $matches);
@@ -494,8 +496,8 @@ class Tadgallery
         return $photo;
     }
 
-    //隨機相簿封面
-    public function random_cover($csn = '', $pic_size = 'm')
+    //隨機相簿封面（$path_kind 同 Tools::get_pic_url()）
+    public function random_cover($csn = '', $pic_size = 'm', $path_kind = '')
     {
         global $xoopsDB;
         if (empty($csn)) {
@@ -515,7 +517,7 @@ class Tadgallery
             list($sn, $filename, $dir) = $xoopsDB->fetchRow($result);
         }
 
-        $cover = Tools::get_pic_url($dir, $sn, $filename, $pic_size);
+        $cover = Tools::get_pic_url($dir, $sn, $filename, $pic_size, $path_kind);
         if (empty($cover)) {
             $cover = XOOPS_URL . '/modules/tadgallery/images/no_photo_available.png';
         }

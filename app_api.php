@@ -51,7 +51,7 @@ function get_cates($of_csn = 0)
 
     while (list($csn, $of_csn, $title, $sort, $cover) = $xoopsDB->fetchRow($result)) {
         if (empty($cover)) {
-            $cover = $tadgallery->random_cover($csn);
+            $cover = $tadgallery->random_cover($csn, 'm', 'raw');
         } elseif (strpos('http', $cover) === false) {
             if ('small' == substr($cover, 0, 5)) {
                 $m_cover = str_replace(['small/', '_s_'], ['medium/', '_m_'], $cover);

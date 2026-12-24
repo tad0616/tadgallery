@@ -174,8 +174,9 @@ function view_pic($sn = 0)
     add_tad_gallery_counter($sn);
     $photoexif = parse_exif_string($exif);
 
-    $latitude  = $photoexif['GPS']['latitude'];
-    $longitude = $photoexif['GPS']['longitude'];
+    // 座標來自上傳的照片檔，內容不可信任，只接受數字
+    $latitude  = (float) ($photoexif['GPS']['latitude'] ?? 0);
+    $longitude = (float) ($photoexif['GPS']['longitude'] ?? 0);
     $xoopsTpl->assign('latitude', $latitude);
     $xoopsTpl->assign('longitude', $longitude);
 

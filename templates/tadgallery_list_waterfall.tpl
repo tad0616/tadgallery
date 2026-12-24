@@ -37,9 +37,7 @@
               <a href="view.php?sn=<{$pic.sn}>" id="title<{$pic.sn}>"><{$pic.title|escape}></a>
             </div>
 
-            <div <{if $pic.description|default:false}>class="photo_description"<{/if}> id="description<{$pic.sn}>">
-              <{$pic.description|escape}>
-            </div>
+            <div <{if $pic.description|default:false}>class="photo_description"<{/if}> id="description<{$pic.sn}>" style="white-space: pre-line;"><{$pic.description|escape}></div>
 
             <div class="photo_info text-center">
               <span class="badge badge-info bg-info">
