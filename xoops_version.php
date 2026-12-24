@@ -3,7 +3,7 @@ $modversion = [];
 global $xoopsConfig;
 
 $modversion['name'] = _MI_TADGAL_NAME;
-$modversion['version'] = (isset($_SESSION['xoops_version']) && $_SESSION['xoops_version'] >= 20511) ? '5.1.0-Stable' : '5.1';
+$modversion['version'] = (isset($_SESSION['xoops_version']) && $_SESSION['xoops_version'] >= 20511) ? '5.2.0-Stable' : '5.2';
 // $modversion['version'] = 4.6;
 $modversion['description'] = _MI_TADGAL_DESC;
 $modversion['author'] = _MI_TADGAL_AUTHOR;
@@ -20,8 +20,8 @@ $modversion['module_website_name'] = _MI_TAD_WEB;
 $modversion['module_status'] = 'release';
 $modversion['author_website_url'] = 'https://tad0616.net/';
 $modversion['author_website_name'] = _MI_TAD_WEB;
-$modversion['min_php'] = 5.4;
-$modversion['min_xoops'] = '2.5.10';
+$modversion['min_php'] = 8.3;
+$modversion['min_xoops'] = '2.5.11';
 
 $modversion['paypal'] = [
     'business' => 'tad0616@gmail.com',

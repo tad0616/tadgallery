@@ -15,7 +15,7 @@
                   <span class="sr-only visually-hidden">photo:<{$pic.sn}></span>
                 </a>
               <{else}>
-                <a href="<{$pic.photo_l}>" title="<{$pic.sn}>" class="Photo" data-author="<{$pic.author}>" data-gallery="tg_album" data-sn="<{$pic.sn}>" data-alt="<{if $pic.title|default:false}><{$pic.title|escape}><{else}>photo <{$pic.sn}><{/if}>" data-title="<{if $pic.title|default:false}><{$pic.title|escape|escape}> - <{/if}>post by <{$pic.author|escape|escape}> &lt;a href='view.php?sn=<{$pic.sn|intval}>#photo<{$pic.sn|intval}>' target='_blank' style='color:inherit;text-decoration:underline;'&gt;<{$smarty.const._MD_TADGAL_VIEW_PHOTO|escape|escape}>&lt;/a&gt;">
+                <a href="<{$pic.photo_l}>" title="<{$pic.sn}>" class="Photo" data-author="<{$pic.author}>" data-gallery="tg_album" data-sn="<{$pic.sn}>" data-alt="<{if $pic.title|default:false}><{$pic.title|escape}><{else}>photo <{$pic.sn}><{/if}>" data-title="<{if $pic.title|default:false}><{$pic.title|escape|escape}> - <{/if}>post by <{$pic.author|escape}> &lt;a href='view.php?sn=<{$pic.sn|intval}>#photo<{$pic.sn|intval}>' target='_blank' style='color:inherit;text-decoration:underline;'&gt;<{$smarty.const._MD_TADGAL_VIEW_PHOTO|escape|escape}>&lt;/a&gt;">
                   <img src="<{$pic.photo_m}>"  alt="photo sn <{$pic.sn}>"  class="img-responsive img-fluid" data-corner="top 5px">
                   <span class="sr-only visually-hidden">photo:<{$pic.sn}></span>
                 </a>
@@ -62,7 +62,8 @@
    $(function(){
     $('.Photo360').colorbox({rel:'group', iframe:true, width:"90%", height:"90%", maxWidth:'100%', maxHeight:'100%', title: function(){
         var sn = $(this).attr('title');
-        var author= $(this).data('author');
+        // 姓名由會員自行填寫，先轉成純文字，避免在說明列被當成 HTML
+        var author = $('<div>').text($(this).attr('data-author') || '').html();
         return '<a href="view.php?sn=' + sn + '#photo' + sn + '" target="_blank"><{$smarty.const._MD_TADGAL_VIEW_PHOTO}></a> post by '+ author;
       }});
 

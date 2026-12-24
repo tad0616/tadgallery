@@ -82,6 +82,8 @@ function get_exif_info($item = '', $v = '')
 
     $main = '';
     if (!empty($exif_item[$item])) {
+        // EXIF 來自上傳的照片檔，內容不可信任
+        $v    = htmlspecialchars($v, ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8');
         $main = "<tr><td>{$exif_item[$item]} ($item) </td><td>{$v}</td></tr>";
     }
 

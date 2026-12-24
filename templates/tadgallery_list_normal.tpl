@@ -15,7 +15,7 @@
                         </span>
                     </div>
             <{else}>
-                <a class="Photo" id="item_photo_<{$pic.sn}>" title="<{$pic.sn}>" data-gallery="tg_album" data-sn="<{$pic.sn}>" data-alt="<{if $pic.title|default:false}><{$pic.title|escape}><{else}>photo <{$pic.sn}><{/if}>" data-title="<{if $pic.title|default:false}><{$pic.title|escape|escape}> - <{/if}>post by <{$pic.author|escape|escape}> &lt;a href='view.php?sn=<{$pic.sn|intval}>#photo<{$pic.sn|intval}>' target='_blank' style='color:inherit;text-decoration:underline;'&gt;<{$smarty.const._MD_TADGAL_VIEW_PHOTO|escape|escape}>&lt;/a&gt;" data-photo="<{$pic.photo_l}>" data-author="<{$pic.author}>"  alt="<{$pic.author}>" href="<{$pic.photo_l}>">
+                <a class="Photo" id="item_photo_<{$pic.sn}>" title="<{$pic.sn}>" data-gallery="tg_album" data-sn="<{$pic.sn}>" data-alt="<{if $pic.title|default:false}><{$pic.title|escape}><{else}>photo <{$pic.sn}><{/if}>" data-title="<{if $pic.title|default:false}><{$pic.title|escape|escape}> - <{/if}>post by <{$pic.author|escape}> &lt;a href='view.php?sn=<{$pic.sn|intval}>#photo<{$pic.sn|intval}>' target='_blank' style='color:inherit;text-decoration:underline;'&gt;<{$smarty.const._MD_TADGAL_VIEW_PHOTO|escape|escape}>&lt;/a&gt;" data-photo="<{$pic.photo_l}>" data-author="<{$pic.author}>"  alt="<{$pic.author}>" href="<{$pic.photo_l}>">
                     <div style="width:125px; height:100px; background: white url('<{$pic.photo_s}>') no-repeat center center; cursor: pointer; margin: 0px auto; background-size: cover;" class="show_photo"><span class="sr-only visually-hidden">photo-<{$pic.sn}></span>
                     </div>
             <{/if}>
@@ -44,7 +44,8 @@
     <script>
         $(function(){
             $('.Photo360').colorbox({rel:'group', iframe:true, width:"90%", height:"90%", maxWidth:'100%', maxHeight:'100%', title: function(){
-                var author= $(this).data('author');
+                // 姓名由會員自行填寫，先轉成純文字，避免在說明列被當成 HTML
+                var author = $('<div>').text($(this).attr('data-author') || '').html();
                 var sn = $(this).attr('title');
                 return '<a href="view.php?sn=' + sn + '#photo' + sn + '" target="_blank"><{$smarty.const._MD_TADGAL_VIEW_PHOTO}></a> post by '+ author;
             }});

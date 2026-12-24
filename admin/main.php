@@ -211,7 +211,9 @@ function list_tad_gallery_cate_tree($def_csn = '')
 
         $open            = in_array($csn, $path_arr) ? 'true' : 'false';
         $display_counter = empty($cate_count[$csn]['file']) ? '' : " ({$cate_count[$csn]['file']})";
-        $data[]          = "{ id:{$csn}, pId:{$of_csn}, name:'{$title}{$display_counter}', url:'main.php?csn={$csn}', open: {$open} ,target:'_self' {$font_style}}";
+        // 相簿名稱由會員自行填寫，先轉成 JavaScript 字串，避免引號或標籤被當成程式
+        $name            = json_encode($title . $display_counter, JSON_HEX_TAG | JSON_HEX_APOS | JSON_HEX_QUOT | JSON_HEX_AMP | JSON_UNESCAPED_UNICODE | JSON_INVALID_UTF8_SUBSTITUTE);
+        $data[]          = "{ id:{$csn}, pId:{$of_csn}, name:{$name}, url:'main.php?csn={$csn}', open: {$open} ,target:'_self' {$font_style}}";
     }
 
     $json = implode(",\n", $data);
