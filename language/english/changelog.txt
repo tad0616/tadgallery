@@ -1,4 +1,4 @@
-Tad Gallery 5.2 (released on 2026-12-25)
+Tad Gallery 5.2 (released on 2026-12-28)
 ====================================
 1. Fixed a security issue where code in a member's real name could run when a 360-degree photo was opened
 2. Fixed a security issue where code in an album name could run in the admin album tree and the album title link
@@ -11,6 +11,7 @@ Tad Gallery 5.2 (released on 2026-12-25)
 9. Fixed photos not showing correctly when the file name contained #, % or a single quote
 10. Fixed codes showing in photo descriptions that contain line breaks
 11. The minimum requirements are now PHP 8.3 and XOOPS 2.5.11
+12. Fix XOOPS 2.7.7 autoloader compatibility for module and tadtools classes
 
 Tad Gallery 5.1 (released on 2026-11-25)
 ====================================
