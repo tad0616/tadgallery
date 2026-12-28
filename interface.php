@@ -1,6 +1,9 @@
 <?php
 use Xmf\Request;
 use XoopsModules\Tadgallery\Tools;
+if (!class_exists('XoopsModules\Tadtools\Utility') && defined('XOOPS_ROOT_PATH') && file_exists(XOOPS_ROOT_PATH . '/modules/tadtools/preloads/autoloader.php')) {
+    require_once XOOPS_ROOT_PATH . '/modules/tadtools/preloads/autoloader.php';
+}
 if (!class_exists('XoopsModules\Tadgallery\Tools')) {
     require XOOPS_ROOT_PATH . '/modules/tadgallery/preloads/autoloader.php';
 }

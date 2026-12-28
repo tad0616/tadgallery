@@ -3,7 +3,7 @@ $modversion = [];
 global $xoopsConfig;
 
 $modversion['name'] = _MI_TADGAL_NAME;
-$modversion['version'] = (isset($_SESSION['xoops_version']) && $_SESSION['xoops_version'] >= 20511) ? '5.2.0-Stable' : '5.2';
+$modversion['version'] = (isset($_SESSION['xoops_version']) && $_SESSION['xoops_version'] >= 20511) ? '5.3.0-Stable' : '5.3';
 // $modversion['version'] = 4.6;
 $modversion['description'] = _MI_TADGAL_DESC;
 $modversion['author'] = _MI_TADGAL_AUTHOR;
